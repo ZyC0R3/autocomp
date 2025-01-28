@@ -83,6 +83,14 @@ const AboutPage = () => {
                   </ul>
                 </td>
               </tr>
+              <tr>
+                <td>Version 0.1.6</td>
+                <td>
+                  <ul>
+                    <li>Bug Fixes</li>
+                  </ul>
+                </td>
+              </tr>
             </tbody>
           </table>
 

@@ -1,20 +1,27 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../styles/styles.css';
 import MenuBar from './MenuBar';
 import Footer from './Footer';
 
 const HomePage = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="app-container">
       <MenuBar currentPage="home" />
-      <main className="home-content">
-      <h1>AutoComp Tools</h1>
 
+      <header className="app-header">
+        <h1>AutoComp Tools</h1>
+        <p>Choose a tool to get started</p>
+      </header>
+
+      <main className="home-content">
         <div className="home-box">
           <h2>Fault Calculator</h2>
           <button
             className="launch-button"
-            onClick={() => window.location.href = '/fault'}
+            onClick={() => navigate('/fault')}
           >
             Launch
           </button>
@@ -24,7 +31,7 @@ const HomePage = () => {
           <h2>Order Calculator</h2>
           <button
             className="launch-button"
-            onClick={() => window.location.href = '/order'}
+            onClick={() => navigate('/order')}
           >
             Launch
           </button>
@@ -34,7 +41,7 @@ const HomePage = () => {
           <h2>MSO Calculator</h2>
           <button
             className="launch-button"
-            onClick={() => window.location.href = '/mso'}
+            onClick={() => navigate('/mso')}
           >
             Launch
           </button>

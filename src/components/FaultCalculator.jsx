@@ -216,17 +216,19 @@ const FaultCalculator = () => {
   return (
     <div className="app-container">
       <MenuBar currentPage="fault" />
-      
+
       <main className="content">
-      <h1>Fault Compensation Calculator</h1>
-      <h3>Calculate compensation for Broadband and Landline faults</h3>
-        <div className="calculator-container">
+      <div className="calculator-container" style={{ paddingTop: '20px' }}>
+          <h2>Fault Compensation Calculator</h2>
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label>Service Type:</label>
+              <label>Fault Type:*</label>
               <select
                 value={serviceType}
-                onChange={(e) => setServiceType(e.target.value)}
+                onChange={(e) => {
+                  setServiceType(e.target.value);
+                  setFaultSubtype(''); // Reset fault subtype when service type changes
+                }}
               >
                 <option value="">-- Select Service --</option>
                 <option value="Broadband">Broadband</option>
@@ -234,21 +236,25 @@ const FaultCalculator = () => {
               </select>
             </div>
 
-            <div className="form-group">
-              <label>Fault Subtype:</label>
-              <select
-                value={faultSubtype}
-                onChange={(e) => setFaultSubtype(e.target.value)}
-              >
-                <option value="">-- Select Fault Subtype --</option>
-                <option value="No Connection">No Connection</option>
-                <option value="Slow Speed">Slow Speed</option>
-                <option value="Intermittent">Intermittent</option>
-              </select>
-            </div>
+            {serviceType && (
+              <div className="form-group">
+                <label>Fault Subtype:*</label>
+                <select
+                  value={faultSubtype}
+                  onChange={(e) => setFaultSubtype(e.target.value)}
+                >
+                  <option value="">-- Select Fault Subtype --</option>
+                  {faultSubtypes[serviceType].map((subtype, index) => (
+                    <option key={index} value={subtype}>
+                      {subtype}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="form-group">
-              <label>Start Date:</label>
+              <label>Fault Start Date:*</label>
               <input
                 type="date"
                 value={startDate}
@@ -257,7 +263,7 @@ const FaultCalculator = () => {
             </div>
 
             <div className="form-group">
-              <label>Cleared Date:</label>
+              <label>Fault Cleared Date:*</label>
               <input
                 type="date"
                 value={clearedDate}
@@ -266,7 +272,7 @@ const FaultCalculator = () => {
             </div>
 
             <div className="form-group">
-              <label>Closed Date:</label>
+              <label>Fault Closed Date: (Optional)</label>
               <input
                 type="date"
                 value={closedDate}
@@ -274,20 +280,28 @@ const FaultCalculator = () => {
               />
             </div>
 
-            <div className="button-group">
-              <button type="submit" className="submit-button">Calculate</button>
+            <div className="button-group" style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <button type="submit" className="submit-button">Calculate Compensation</button>
+              {compensation !== null && (
+                <button type="button" className="copy-button" onClick={handleCopy}>Copy</button> 
+              )}             
+              {compensation !== null && (
+                <button type="button" className="reset-button" onClick={handleReset}>Reset</button>
+              )}
+              
             </div>
           </form>
 
-          {compensationDetails && (
+          {compensation !== null && (
             <div className="result">
-              <p>{compensationDetails}</p>
+              <h3>Compensation Details</h3>
+              <pre>{compensationDetails}</pre>
             </div>
           )}
         </div>
       </main>
 
-      <Footer />
+      
     </div>
   );
 };
