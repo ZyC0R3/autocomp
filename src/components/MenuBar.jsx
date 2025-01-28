@@ -7,6 +7,7 @@ const MenuBar = ({ currentPage }) => {
   const navigate = useNavigate();
   const [version, setVersion] = useState('');
   const [darkMode, setDarkMode] = useState(false);
+  let versionLive = version;
 
   useEffect(() => {
     const fetchVersion = async () => {
@@ -49,7 +50,7 @@ const MenuBar = ({ currentPage }) => {
   return (
     <nav className="menu-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <div style={{ color: 'white', fontWeight: 'bold', marginLeft: '20px' }}>
-        Version {version}
+        Version {versionLive}
       </div>
       <div className="menu-buttons" style={{ display: 'flex', justifyContent: 'center', flex: 1 }}>
         {pages.map((page) => (
