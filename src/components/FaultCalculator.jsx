@@ -302,7 +302,7 @@ const FaultCalculator = () => {
         </div>
       </main>
 
-      
+      <Footer />
     </div>
   );
 };
