@@ -218,8 +218,9 @@ const FaultCalculator = () => {
       <MenuBar currentPage="fault" />
 
       <main className="content">
+      <h1>Fault Compensation Calculator</h1>
+      <h3>Calculate compensation for Broadband and Landline faults</h3>
       <div className="calculator-container" style={{ paddingTop: '20px' }}>
-          <h2>Fault Compensation Calculator</h2>
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Fault Type:*</label>
