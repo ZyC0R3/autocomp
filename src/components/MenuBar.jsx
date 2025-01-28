@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/styles.css';
+import { FaSun, FaMoon } from 'react-icons/fa';
 
 const MenuBar = ({ currentPage }) => {
   const navigate = useNavigate();
   const [version, setVersion] = useState('');
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     const fetchVersion = async () => {
@@ -18,7 +20,23 @@ const MenuBar = ({ currentPage }) => {
     };
 
     fetchVersion();
+
+    // Load dark mode preference from localStorage
+    const storedDarkMode = localStorage.getItem('darkMode') === 'true';
+    setDarkMode(storedDarkMode);
+
+    // Apply the dark mode class to the body
+    document.body.classList.toggle('dark-mode', storedDarkMode);
   }, []);
+
+  const toggleDarkMode = () => {
+    const newMode = !darkMode;
+    setDarkMode(newMode);
+    localStorage.setItem('darkMode', newMode);
+
+    // Toggle the dark mode class on the body
+    document.body.classList.toggle('dark-mode', newMode);
+  };
 
   const pages = [
     { name: 'home', label: 'Home' },
@@ -30,10 +48,10 @@ const MenuBar = ({ currentPage }) => {
 
   return (
     <nav className="menu-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <div style={{ color: 'white', fontWeight: 'bold'}}>
+      <div style={{ color: 'white', fontWeight: 'bold', marginLeft: '20px' }}>
         Version {version}
       </div>
-      <div className="menu-buttons" style={{ display: 'flex', justifyContent: 'center', flex: 1, paddingRight: '97px' }}>
+      <div className="menu-buttons" style={{ display: 'flex', justifyContent: 'center', flex: 1 }}>
         {pages.map((page) => (
           page.name !== currentPage && (
             <button
@@ -45,6 +63,20 @@ const MenuBar = ({ currentPage }) => {
             </button>
           )
         ))}
+      </div>
+      <div style={{ marginRight: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <button
+          onClick={toggleDarkMode}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            color: 'white',
+            fontSize: '1.5rem',
+          }}
+        >
+          {darkMode ? <FaSun /> : <FaMoon />}
+        </button>
       </div>
     </nav>
   );
