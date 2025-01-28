@@ -130,8 +130,8 @@ const FaultCalculator = () => {
       `Result: Fault opened for ${totalDays + 1} days\n\n` +
       `It is ${totalDays + 1} days from the start date to the cleared date\n\n` +
       `Minus first 48 working hours and the day the fault cleared\n` +
-      `${compensableDays} days at £${dailyRate.toFixed(2)} a day is £${totalCompensation.toFixed(2)}\n\n` +
-      `Credit to be applied of £${totalCompensation.toFixed(2)}`
+      `${compensableDays} days at ${dailyRate.toFixed(2)} a day is ${totalCompensation.toFixed(2)}\n\n` +
+      `Credit to be applied of ${totalCompensation.toFixed(2)}`
     );
   };
 
