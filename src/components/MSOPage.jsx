@@ -155,14 +155,43 @@ const MSOPage = () => {
     }
   };
 
+  const handleReportIssue = () => {
+    const subject = encodeURIComponent("AutoComp MSO Issue Report");
+
+    // Collect relevant form data
+    const details = `
+  Issue Reported from AutoComp MSO Tool
+  --------------------------------
+  MSO Reference: ${msoReference || "N/A"}
+  MSO Start Date: ${msoStartDate || "N/A"}
+  MSO End Date: ${msoEndDate || "N/A"}
+  Fault Reported Same Day: ${faultReportedSameDay ? "Yes" : "No"}
+  Fault Report Date: ${faultReportDate || "N/A"}
+  Fault Resolved Date: ${faultResolvedDate || "N/A"}
+  --------------------------------
+  Compensation Calculatore Result: 
+  --------------------------------
+  ${calculationResult || "N/A"}
+  --------------------------------
+  Issue Description:
+  [Please describe the issue here...]
+    `;
+
+    const body = encodeURIComponent(details);
+
+    // Open the user's email client with pre-filled details
+    window.location.href = `mailto:your-email@example.com?subject=${subject}&body=${body}`;
+  };
+
+  const [rulesExpanded, setRulesExpanded] = useState(false);
+
   return (
     <div className="app-container">
       <MenuBar currentPage="mso" />
 
       <main className="content">
         <h1>MSO Compensation Calculator</h1>
-        <p>Calculate compensation for MSO's - Mass Service Orders</p>
-        <p>This Caclulator is still in testing, act accordingly.</p>
+        <p>Calculate compensation for MSO's - Mass Service Outages</p>
         <div className="calculator-container">
           <form onSubmit={handleSubmit}>
             <div className="form-group">
@@ -197,7 +226,9 @@ const MSOPage = () => {
                 checked={faultReportedSameDay}
                 onChange={() => setFaultReportedSameDay(!faultReportedSameDay)}
               />
-              <label>Was fault reported on the same day MSO started?</label>
+              <label>
+                Check box if fault reported on the same day MSO start date.
+              </label>
             </div>
             {!faultReportedSameDay && (
               <div className="form-row">
@@ -221,7 +252,8 @@ const MSOPage = () => {
             )}
             <div className="button-group">
               <button type="submit" className="submit-button">
-                Calculate
+                {" "}
+                Calculate{" "}
               </button>
               {calculationResult !== null && (
                 <button
@@ -229,7 +261,8 @@ const MSOPage = () => {
                   className="copy-button"
                   onClick={handleCopy}
                 >
-                  Copy
+                  {" "}
+                  Copy{" "}
                 </button>
               )}
               {calculationResult !== null && (
@@ -238,31 +271,75 @@ const MSOPage = () => {
                   className="reset-button"
                   onClick={handleReset}
                 >
-                  Reset
+                  {" "}
+                  Reset{" "}
+                </button>
+              )}
+              {calculationResult !== null && (
+                <button
+                  type="button"
+                  className="report-button"
+                  onClick={handleReportIssue} // Call handleReportIssue function
+                >
+                  Report Issue
                 </button>
               )}
             </div>
           </form>
+
           {calculationResult && (
             <div className="result">
-              <h3 style={{ textAlign: "center" }}>Compensation Details</h3>
+              <h3 style={{ textAlign: "center", whiteSpace: "pre-wrap" }}>
+                Compensation Details
+              </h3>
               <pre style={{ textAlign: "left", whiteSpace: "pre-wrap" }}>
+                {" "}
                 {calculationResult}
               </pre>
             </div>
           )}
         </div>
-      <div className="info-container">
-        <h2>Calculation Rules</h2>
-        <p>The MSO Compensation Calculator follows these rules:</p>
-        <ul>
-          <p>Compensation is provided for the entire period of the MSO at £9.76 per working day.</p>
-          <p>If the fault was reported on the same day the MSO started, compensation is calculated from the MSO start date to the MSO end date.</p>
-          <p>If the fault was reported after the MSO start date, compensation is calculated from the reported fault date to the MSO end date.</p>
-          <p>Only working days (Monday-Friday) are counted, excluding weekends and UK bank holidays.</p>
-          <p>Compensation is capped at a maximum of 60 working days.</p>
-        </ul>
-      </div>
+        <div className="calculator-container">
+          <h2
+            className="collapsible-header"
+            onClick={() => setRulesExpanded(!rulesExpanded)}
+          >
+            Calculation Rules {rulesExpanded ? "▲" : "▼"}
+          </h2>
+          {rulesExpanded && (
+            <div className="collapsible-content">
+              <p>The MSO Compensation Calculator follows these rules:</p>
+              <p>
+                Compensation is provided for total loss of service only at £9.76
+                per day.
+              </p>
+              <p>
+                If the fault was reported on the same day the MSO started, The
+                first 48 working hours after the MSO is raised are not counted.
+              </p>
+              <p>
+                Compensation is calculated from the end of the 48-hour exclusion
+                period until the day before the fault is cleared.
+              </p>
+              <p>
+                If the fault was reported after the MSO start date, compensation
+                is calculated from the reported fault, minus the the first 48
+                working hours until the end date of the MSO or the fault is
+                resolved, whichever is last.
+              </p>
+              <p>
+                Only working days (Monday-Friday) are considered within the
+                48-hour exclusion period, excluding weekends and UK bank
+                holidays.
+              </p>
+              <p>
+                After the first 48 working hours, weekends and bank holidays are
+                included in compensation.
+              </p>
+              <p>Compensation is capped at a maximum of 60 working days.</p>
+            </div>
+          )}
+        </div>
       </main>
       <Footer />
     </div>

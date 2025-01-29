@@ -1,28 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import '../styles/styles.css';
-import MenuBar from './MenuBar.jsx';
-import Footer from './Footer';
+import React, { useState, useEffect } from "react";
+import "../styles/styles.css";
+import MenuBar from "./MenuBar.jsx";
+import Footer from "./Footer";
 
 const FaultCalculator = () => {
-  const [serviceType, setServiceType] = useState('');
-  const [faultSubtype, setFaultSubtype] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [clearedDate, setClearedDate] = useState('');
-  const [closedDate, setClosedDate] = useState('');
+  const [serviceType, setServiceType] = useState("");
+  const [faultSubtype, setFaultSubtype] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [clearedDate, setClearedDate] = useState("");
+  const [closedDate, setClosedDate] = useState("");
   const [compensation, setCompensation] = useState(null);
-  const [compensationDetails, setCompensationDetails] = useState('');
+  const [compensationDetails, setCompensationDetails] = useState("");
   const [bankHolidays, setBankHolidays] = useState([]);
 
   // Fetch UK bank holidays dynamically
   useEffect(() => {
     const fetchBankHolidays = async () => {
       try {
-        const response = await fetch('https://www.gov.uk/bank-holidays.json');
+        const response = await fetch("https://www.gov.uk/bank-holidays.json");
         const data = await response.json();
-        const englandWalesHolidays = data['england-and-wales'].events.map(event => event.date);
+        const englandWalesHolidays = data["england-and-wales"].events.map(
+          (event) => event.date
+        );
         setBankHolidays(englandWalesHolidays);
       } catch (error) {
-        console.error('Error fetching bank holidays:', error);
+        console.error("Error fetching bank holidays:", error);
       }
     };
 
@@ -31,87 +33,99 @@ const FaultCalculator = () => {
 
   // Define fault subtypes for each service
   const faultSubtypes = {
-    Broadband: ["Slow Speed", "No Connection", "No Sync", "Intermittent & Dropping"],
+    Broadband: [
+      "Slow Speed",
+      "No Connection",
+      "No Sync",
+      "Intermittent & Dropping",
+    ],
     Landline: ["Noisy Line", "No Dial Tone", "Feature", "Other"],
   };
 
   // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
-  
+
     if (!serviceType || !faultSubtype || !startDate || !clearedDate) {
-      alert('Please fill out all fields');
+      alert("Please fill out all fields");
       return;
     }
-  
+
     const faultStart = new Date(startDate);
     const faultCleared = new Date(clearedDate);
     const faultClosed = new Date(closedDate);
-  
+
     // Validation
     if (faultCleared < faultStart) {
-      alert('Fault Cleared Date cannot be before Fault Start Date');
+      alert("Fault Cleared Date cannot be before Fault Start Date");
       return;
     }
-  
+
     if (faultClosed < faultCleared) {
-      alert('Fault Closed Date cannot be before Fault Cleared Date');
+      alert("Fault Closed Date cannot be before Fault Cleared Date");
       return;
     }
-  
+
     // If fault type is not "No Connection"
-    if (faultSubtype !== 'No Connection' && faultSubtype !== 'No Sync' && faultSubtype !== 'No Dial Tone') {
+    if (
+      faultSubtype !== "No Connection" &&
+      faultSubtype !== "No Sync" &&
+      faultSubtype !== "No Dial Tone"
+    ) {
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
-        `No automatic compensation due for the selected fault subtype.\n` +
-        `Automatic compensation is only applicable for faults with Total Loss of Service.`
+          `No automatic compensation due for the selected fault subtype.\n` +
+          `Automatic compensation is only applicable for faults with Total Loss of Service.`
       );
-      setCompensation(`0.00`);;
+      setCompensation(`0.00`);
       return;
     }
-  
+
     // If the start date and cleared date are the same day
     if (faultStart.getTime() === faultCleared.getTime()) {
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
-        `Fault Raised: ${formatDate(faultStart)}\n` +
-        `Fault Cleared: ${formatDate(faultCleared)}\n` +
-        `Fault Open for: 0 days\n\n` +
-        `No automatic compensation due as the fault was resolved on the same day it was raised.`
+          `Fault Raised: ${formatDate(faultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n` +
+          `Fault Open for: 0 days\n\n` +
+          `No automatic compensation due as the fault was resolved on the same day it was raised.`
       );
-      setCompensation(`0.00`);;
+      setCompensation(`0.00`);
       return;
     }
-  
+
     // If the fault is cleared in less than 3 days
     const daysBetween = calculateDays(faultStart, faultCleared);
     if (daysBetween <= 2) {
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
-        `Fault Raised: ${formatDate(faultStart)}\n` +
-        `Fault Cleared: ${formatDate(faultCleared)}\n` +
-        `Fault Open for: ${daysBetween} days\n\n` +
-        `No automatic compensation due as resolved in first 2 working days.`
+          `Fault Raised: ${formatDate(faultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n` +
+          `Fault Open for: ${daysBetween} days\n\n` +
+          `No automatic compensation due as resolved in first 2 working days.`
       );
-      setCompensation(`0.00`);;
+      setCompensation(`0.00`);
       return;
     }
-  
+
     // Adjust for the first 2 working days
     const compensationStartDate = calculateCompensationStartDate(faultStart);
     const adjustedClearedDate = new Date(faultCleared);
     adjustedClearedDate.setDate(adjustedClearedDate.getDate() - 1);
-  
-    const compensableDays = calculateDays(compensationStartDate, adjustedClearedDate);
-   
+
+    const compensableDays = calculateDays(
+      compensationStartDate,
+      adjustedClearedDate
+    );
+
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
-        `Fault Raised: ${formatDate(faultStart)}\n` +
-        `Fault Cleared: ${formatDate(faultCleared)}\n` +
-        `Fault Open for: ${daysBetween} days\n\n` +
-        `No automatic compensation due after accounting for the first 2 working days.\n` +
-        `The cleared date is not eligible for automatic compensation.`
+          `Fault Raised: ${formatDate(faultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n` +
+          `Fault Open for: ${daysBetween} days\n\n` +
+          `No automatic compensation due after accounting for the first 2 working days.\n` +
+          `The cleared date is not eligible for automatic compensation.`
       );
       setCompensation(`0.00`);
       return;
@@ -119,61 +133,66 @@ const FaultCalculator = () => {
     console.log(`compensableDays = ${compensableDays}`);
     console.log(`compensationStartDate = ${compensationStartDate}`);
     console.log(`adjustedClearedDate = ${adjustedClearedDate}`);
-    
-  
+
     // Calculate compensation
     const dailyRate = 9.76;
     const totalCompensation = compensableDays * dailyRate;
 
     if (compensableDays >= 60) {
-      const compensableDaysCap = 60
+      const compensableDaysCap = 60;
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
-        `Fault Raised: ${formatDate(faultStart)}\n` +
-        `Fault Cleared: ${formatDate(faultCleared)}\n` +
-        `Fault Open for: ${daysBetween} days\n\n` +
-        `Automatic Compensation is capped at 60 days, as a result:\n` +
-        `${compensableDaysCap} days at ${dailyRate.toFixed(2)} per day equals ${(compensableDaysCap * dailyRate).toFixed(2)}.\n\n` +
-        `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}`
+          `Fault Raised: ${formatDate(faultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n` +
+          `Fault Open for: ${daysBetween} days\n\n` +
+          `Automatic Compensation is capped at 60 days, as a result:\n` +
+          `${compensableDaysCap} days at ${dailyRate.toFixed(
+            2
+          )} per day equals ${(compensableDaysCap * dailyRate).toFixed(
+            2
+          )}.\n\n` +
+          `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}`
       );
       setCompensation((compensableDaysCap * dailyRate).toFixed(2));
       return;
     }
-  
+
     setCompensation(totalCompensation);
     setCompensationDetails(
       `Fault - ${faultSubtype}\n\n` +
-      `Fault Raised: ${formatDate(faultStart)}\n` +
-      `Fault Cleared: ${formatDate(faultCleared)}\n` +
-      `Result: ${daysBetween} days\n\n` +
-      `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days.\n` +
-      `${compensableDays} days at ${dailyRate.toFixed(2)} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
-      `Credit to be applied: ${totalCompensation.toFixed(2)}`
+        `Fault Raised: ${formatDate(faultStart)}\n` +
+        `Fault Cleared: ${formatDate(faultCleared)}\n` +
+        `Result: ${daysBetween} days\n\n` +
+        `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days.\n` +
+        `${compensableDays} days at ${dailyRate.toFixed(
+          2
+        )} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
+        `Credit to be applied: ${totalCompensation.toFixed(2)}`
     );
   };
-  
+
   // Helper function to calculate the start date after the first 2 working days
   const calculateCompensationStartDate = (startDate) => {
     let currentDate = new Date(startDate);
     let workingDays = 0;
-  
+
     while (workingDays < 2) {
       currentDate.setDate(currentDate.getDate() + 1);
       if (isWorkingDay(currentDate)) {
         workingDays++;
       }
     }
-  
+
     return currentDate;
   };
 
   // Helper function to determine if a date is a working day
   const isWorkingDay = (date) => {
     const day = date.getDay(); // 0 = Sunday, 6 = Saturday
-    const formattedDate = date.toISOString().split('T')[0]; // Format date as 'YYYY-MM-DD'
+    const formattedDate = date.toISOString().split("T")[0]; // Format date as 'YYYY-MM-DD'
     return day !== 0 && day !== 6 && !bankHolidays.includes(formattedDate); // Exclude weekends and bank holidays
   };
-  
+
   // Helper function to calculate the difference in days between two dates
   const calculateDays = (start, end) => {
     const startDate = new Date(start);
@@ -181,43 +200,72 @@ const FaultCalculator = () => {
     const diffTime = Math.abs(endDate - startDate);
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
-  
+
   // Helper function to format dates
   const formatDate = (date) => {
-    return date.toLocaleDateString('en-GB', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
+    return date.toLocaleDateString("en-GB", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
-  
+
   // Handle reset button
   const handleReset = () => {
-    setServiceType('');
-    setFaultSubtype('');
-    setStartDate('');
-    setClearedDate('');
-    setClosedDate('');
+    setServiceType("");
+    setFaultSubtype("");
+    setStartDate("");
+    setClearedDate("");
+    setClosedDate("");
     setCompensation(null);
-    setCompensationDetails('');
+    setCompensationDetails("");
   };
 
-   // Handle copy button
-   const handleCopy = () => {
+  // Handle copy button
+  const handleCopy = () => {
     if (compensationDetails) {
       navigator.clipboard.writeText(compensationDetails);
     }
   };
+
+  const handleReportIssue = () => {
+    const subject = encodeURIComponent("AutoComp Fault Issue Report");
+  
+    // Collect relevant form data
+    const details = `
+  Issue Reported from AutoComp Fault Calculator
+  --------------------------------
+  Fault Type: ${serviceType || "N/A"}
+  Fault Subtype: ${faultSubtype || "N/A"}
+  Fault Start Date: ${startDate || "N/A"}
+  Fault Cleared Date: ${clearedDate || "N/A"}
+  Fault Closed Date: ${closedDate || "N/A"}
+  --------------------------------
+  Compensation Calculator Results:
+  --------------------------------
+  ${compensationDetails || "N/A"}
+  --------------------------------
+  Issue Description:
+  [Please describe the issue here...]
+    `;
+  
+    const body = encodeURIComponent(details);
+  
+    // Open the user's email client with pre-filled details
+    window.location.href = `mailto:your-email@example.com?subject=${subject}&body=${body}`;
+  };
+
+  const [rulesExpanded, setRulesExpanded] = useState(false);
 
   return (
     <div className="app-container">
       <MenuBar currentPage="fault" />
 
       <main className="content">
-      <h1>Fault Compensation Calculator</h1>
-      <h3>Calculate compensation for Broadband and Landline faults</h3>
-      <div className="calculator-container" style={{ paddingTop: '20px' }}>
+        <h1>Fault Compensation Calculator</h1>
+        <h3>Calculate compensation for Broadband and Landline faults</h3>
+        <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Fault Type:*</label>
@@ -225,7 +273,7 @@ const FaultCalculator = () => {
                 value={serviceType}
                 onChange={(e) => {
                   setServiceType(e.target.value);
-                  setFaultSubtype(''); // Reset fault subtype when service type changes
+                  setFaultSubtype(""); // Reset fault subtype when service type changes
                 }}
               >
                 <option value="">-- Select Service --</option>
@@ -278,37 +326,95 @@ const FaultCalculator = () => {
               />
             </div>
 
-            <div className="button-group" style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <button type="submit" className="submit-button">Calculate Compensation</button>
+            <div
+              className="button-group"
+              style={{ display: "flex", justifyContent: "space-between" }}
+            >
+              <button type="submit" className="submit-button">
+                Calculate Compensation
+              </button>
               {compensation !== null && (
-                <button type="button" className="copy-button" onClick={handleCopy}>Copy</button> 
-              )}             
-              {compensation !== null && (
-                <button type="button" className="reset-button" onClick={handleReset}>Reset</button>
+                <button
+                  type="button"
+                  className="copy-button"
+                  onClick={handleCopy}
+                >
+                  Copy
+                </button>
               )}
-              
+              {compensation !== null && (
+                <button
+                  type="button"
+                  className="reset-button"
+                  onClick={handleReset}
+                >
+                  Reset
+                </button>
+              )}
+              {compensation !== null && (
+                <button
+                  type="button"
+                  className="report-button"
+                  onClick={handleReportIssue} // Call handleReportIssue function
+                >
+                  Report Issue
+                </button>
+              )}
             </div>
           </form>
 
           {compensation !== null && (
-            <div className="result" style={{ textAlign: 'left' }}>
-              <h3 style={{textAlign: 'center',whiteSpace: 'pre-wrap' }}>Compensation Details</h3>
-              <pre style={{whiteSpace: 'pre-wrap' }}>{compensationDetails}</pre>
+            <div className="result" style={{ textAlign: "left" }}>
+              <h3 style={{ textAlign: "center", whiteSpace: "pre-wrap" }}>
+                Compensation Details
+              </h3>
+              <pre style={{ textAlign: "left", whiteSpace: "pre-wrap" }}>
+                {compensationDetails}
+              </pre>
             </div>
           )}
         </div>
-        <div className="info-container">
-          <h2>Calculation Rules</h2>
-          <p>The Fault Compensation Calculator follows these rules:</p>
-          <ul>
-            <p>Compensation is provided for total loss of service faults only at £9.76 per day.</p>
-            <p>The first 48 working hours after the fault is raised are not counted.</p>
-            <p>Compensation is calculated from the end of the 48-hour exclusion period until the day before the fault is cleared.</p>
-            <p>If the fault was not cleared within 60 days, compensation is capped at 60 days.</p>
-            <p>Only working days (Monday-Friday) are considered within the 48-hour exclusion period, excluding weekends and UK bank holidays.</p>
-            <p>After the first 48 working hours, weekends and bank holidays are included in compensation.</p>
-            <p>If the reported fault subtype is not "No Connection," no automatic compensation is due.</p>
-          </ul>
+        <div className="calculator-container">
+          <h2
+            className="collapsible-header"
+            onClick={() => setRulesExpanded(!rulesExpanded)}
+          >
+            Calculation Rules {rulesExpanded ? "▲" : "▼"}
+          </h2>
+          {rulesExpanded && (
+            <div className="collapsible-content">
+              <p>The Fault Compensation Calculator follows these rules:</p>
+              <p>
+                Compensation is provided for total loss of service faults only
+                at £9.76 per day.
+              </p>
+              <p>
+                The first 48 working hours after the fault is raised are not
+                counted.
+              </p>
+              <p>
+                Compensation is calculated from the end of the 48-hour exclusion
+                period until the day before the fault is cleared.
+              </p>
+              <p>
+                If the fault was not cleared within 60 days, compensation is
+                capped at 60 days.
+              </p>
+              <p>
+                Only working days (Monday-Friday) are considered within the
+                48-hour exclusion period, excluding weekends and UK bank
+                holidays.
+              </p>
+              <p>
+                After the first 48 working hours, weekends and bank holidays are
+                included in compensation.
+              </p>
+              <p>
+                If the reported fault subtype is not a "Total loss of Service" fault then no
+                automatic compensation is due.
+              </p>
+            </div>
+          )}
         </div>
       </main>
       <Footer />

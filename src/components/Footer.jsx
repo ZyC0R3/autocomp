@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react'
 
 const Footer = () => {
-  const [showFooter, setShowFooter] = useState(true);
+  const [showFooter, setShowFooter] = useState(true)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setShowFooter(false);
-    }, 8000); // Hide the footer after 15 seconds
+      setShowFooter(false)
+    }, 12000) // Hide the footer after 15 seconds
 
-    return () => clearTimeout(timer); // Cleanup the timer on component unmount
-  }, []);
+    return () => clearTimeout(timer) // Cleanup the timer on component unmount
+  }, [])
 
   return (
     showFooter && (
@@ -28,14 +28,19 @@ const Footer = () => {
           >
             ✕
           </button>
-          Disclaimer: This tool has not been endorsed, authorized, or produced by any entity or company. <br />
-          It is solely my personal creation, intended to assist with calculations. <br />
-          It should not be considered definitive, final, or legally binding. <br />
-          Users are encouraged to verify the accuracy of calculations and report any issues or discrepancies.<br />
+          Disclaimer: This tool has not been endorsed, authorized, or produced
+          by any entity or company. <br />
+          It is solely my personal creation, intended to assist with
+          calculations. <br />
+          It should not be considered definitive, final, or legally binding.{' '}
+          <br />
+          Users are encouraged to verify the accuracy of calculations and report
+          any issues or discrepancies.
+          <br />
         </div>
       </footer>
     )
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer

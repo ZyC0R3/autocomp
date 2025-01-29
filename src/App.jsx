@@ -1,10 +1,10 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import HomePage from './components/HomePage';
-import FaultCalculator from './components/FaultCalculator';
-import OrderPage from './components/OrderPage';
-import MSOPage from './components/MSOPage';
-import AboutPage from './components/AboutPage';
+import React from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import HomePage from './components/HomePage'
+import FaultCalculator from './components/FaultCalculator'
+import OrderPage from './components/OrderPage'
+import MSOPage from './components/MSOPage'
+import AboutPage from './components/AboutPage'
 
 const App = () => {
   return (
@@ -17,7 +17,7 @@ const App = () => {
         <Route path="/info" element={<AboutPage />} />
       </Routes>
     </Router>
-  );
-};
+  )
+}
 
-export default App;
+export default App
