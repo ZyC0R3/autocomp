@@ -4,9 +4,11 @@ import '../styles/styles.css'
 import MenuBar from './MenuBar'
 import Footer from './Footer'
 
+// Define the HomePage component
 const HomePage = () => {
   const navigate = useNavigate()
 
+  // Return the JSX for the HomePage component
   return (
     <div className="app-container">
       <MenuBar currentPage="home" />
@@ -29,7 +31,7 @@ const HomePage = () => {
 
         <div className="home-box">
           <h2>MSO Calculator</h2>
-          <button className="launch-button" onClick={() => navigate('/mso')}>
+          <button className="launch-button" onClick={() => navigate('/mso')}> 
             Launch
           </button>
         </div>

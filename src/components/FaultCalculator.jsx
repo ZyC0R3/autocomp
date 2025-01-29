@@ -3,6 +3,7 @@ import "../styles/styles.css";
 import MenuBar from "./MenuBar.jsx";
 import Footer from "./Footer";
 
+// Define the FaultCalculator component
 const FaultCalculator = () => {
   const [serviceType, setServiceType] = useState("");
   const [faultSubtype, setFaultSubtype] = useState("");
@@ -10,7 +11,7 @@ const FaultCalculator = () => {
   const [clearedDate, setClearedDate] = useState("");
   const [closedDate, setClosedDate] = useState("");
   const [compensation, setCompensation] = useState(null);
-  const [compensationDetails, setCompensationDetails] = useState("");
+  const [calculationResult, setCalculationResult] = useState("");
   const [bankHolidays, setBankHolidays] = useState([]);
 
   // Fetch UK bank holidays dynamically
@@ -27,7 +28,7 @@ const FaultCalculator = () => {
         console.error("Error fetching bank holidays:", error);
       }
     };
-
+    // Call the fetchBankHolidays function
     fetchBankHolidays();
   }, []);
 
@@ -47,22 +48,33 @@ const FaultCalculator = () => {
     e.preventDefault();
 
     if (!serviceType || !faultSubtype || !startDate || !clearedDate) {
-      alert("Please fill out all fields");
+      setCalculationResult(
+        `I can not work out compensation without all the required information.`
+      );
+      // console.log(`FAULT BREAKPOINT 1: missing data`);
       return;
     }
 
+    // Parse dates
     const faultStart = new Date(startDate);
     const faultCleared = new Date(clearedDate);
     const faultClosed = new Date(closedDate);
 
-    // Validation
+    // Validate if fault start date is before fault cleared date
     if (faultCleared < faultStart) {
-      alert("Fault Cleared Date cannot be before Fault Start Date");
+      setCalculationResult(
+        `Fault Cleared Date cannot be before Fault Start Date`
+      );
+      // console.log(`FAULT BREAKPOINT 2: cleared date before start date`);
       return;
     }
 
+    // Validate if fault cleared date is before fault closed date
     if (faultClosed < faultCleared) {
-      alert("Fault Closed Date cannot be before Fault Cleared Date");
+      setCalculationResult(
+        `Fault Closed Date cannot be before Fault Cleared Date`
+      );
+      // console.log(`FAULT BREAKPOINT 3: closed date before cleared date`);
       return;
     }
 
@@ -72,39 +84,37 @@ const FaultCalculator = () => {
       faultSubtype !== "No Sync" &&
       faultSubtype !== "No Dial Tone"
     ) {
-      setCompensationDetails(
+      setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `No automatic compensation due for the selected fault subtype.\n` +
           `Automatic compensation is only applicable for faults with Total Loss of Service.`
       );
-      setCompensation(`0.00`);
+      // console.log(`FAULT BREAKPOINT 4: not a total loss of service fault`);
       return;
     }
 
     // If the start date and cleared date are the same day
     if (faultStart.getTime() === faultCleared.getTime()) {
-      setCompensationDetails(
+      setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `Fault Raised: ${formatDate(faultStart)}\n` +
-          `Fault Cleared: ${formatDate(faultCleared)}\n` +
-          `Fault Open for: 0 days\n\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due as the fault was resolved on the same day it was raised.`
       );
-      setCompensation(`0.00`);
+      // console.log(`FAULT BREAKPOINT 5: same day fault`);
       return;
     }
 
     // If the fault is cleared in less than 3 days
     const daysBetween = calculateDays(faultStart, faultCleared);
     if (daysBetween <= 2) {
-      setCompensationDetails(
+      setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `Fault Raised: ${formatDate(faultStart)}\n` +
-          `Fault Cleared: ${formatDate(faultCleared)}\n` +
-          `Fault Open for: ${daysBetween} days\n\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due as resolved in first 2 working days.`
       );
-      setCompensation(`0.00`);
+      // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
       return;
     }
 
@@ -113,38 +123,37 @@ const FaultCalculator = () => {
     const adjustedClearedDate = new Date(faultCleared);
     adjustedClearedDate.setDate(adjustedClearedDate.getDate() - 1);
 
+    // Calculate compensable days
     const compensableDays = calculateDays(
       compensationStartDate,
       adjustedClearedDate
     );
 
+    // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
-      setCompensationDetails(
+      setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `Fault Raised: ${formatDate(faultStart)}\n` +
-          `Fault Cleared: ${formatDate(faultCleared)}\n` +
-          `Fault Open for: ${daysBetween} days\n\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due after accounting for the first 2 working days.\n` +
           `The cleared date is not eligible for automatic compensation.`
       );
-      setCompensation(`0.00`);
+      // console.log(`FAULT BREAKPOINT 7: no compensable days after 2 working days`);
       return;
     }
-    console.log(`compensableDays = ${compensableDays}`);
-    console.log(`compensationStartDate = ${compensationStartDate}`);
-    console.log(`adjustedClearedDate = ${adjustedClearedDate}`);
 
     // Calculate compensation
     const dailyRate = 9.76;
     const totalCompensation = compensableDays * dailyRate;
 
+    // If the fault is not cleared within 60 days, cap the compensation at 60 days
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
-      setCompensationDetails(
+      setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `Fault Raised: ${formatDate(faultStart)}\n` +
           `Fault Cleared: ${formatDate(faultCleared)}\n` +
-          `Fault Open for: ${daysBetween} days\n\n` +
+          `Fault Ongoing for: ${daysBetween} days\n\n` +
           `Automatic Compensation is capped at 60 days, as a result:\n` +
           `${compensableDaysCap} days at ${dailyRate.toFixed(
             2
@@ -154,11 +163,12 @@ const FaultCalculator = () => {
           `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}`
       );
       setCompensation((compensableDaysCap * dailyRate).toFixed(2));
+      // console.log(`FAULT BREAKPOINT 8: compensation capped at 60 days`);
       return;
     }
-
+    // Set the compensation and calculation result
     setCompensation(totalCompensation);
-    setCompensationDetails(
+    setCalculationResult(
       `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
         `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -169,6 +179,7 @@ const FaultCalculator = () => {
         )} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
         `Credit to be applied: ${totalCompensation.toFixed(2)}`
     );
+    // console.log(`FAULT BREAKPOINT 9: main calculation`);
   };
 
   // Helper function to calculate the start date after the first 2 working days
@@ -182,7 +193,8 @@ const FaultCalculator = () => {
         workingDays++;
       }
     }
-
+    // Return the current date
+    // console.log(`FAULT BREAKPOINT 10: ${currentDate}`);
     return currentDate;
   };
 
@@ -219,21 +231,24 @@ const FaultCalculator = () => {
     setClearedDate("");
     setClosedDate("");
     setCompensation(null);
-    setCompensationDetails("");
+    setCalculationResult("");
   };
 
   // Handle copy button
   const handleCopy = () => {
-    if (compensationDetails) {
-      navigator.clipboard.writeText(compensationDetails);
+    if (calculationResult) {
+      navigator.clipboard.writeText(calculationResult);
     }
   };
 
   const handleReportIssue = () => {
     const subject = encodeURIComponent("AutoComp Fault Issue Report");
-  
+
     // Collect relevant form data
     const details = `
+  Issue Description:
+  [Please describe the issue here...]
+  --------------------------------
   Issue Reported from AutoComp Fault Calculator
   --------------------------------
   Fault Type: ${serviceType || "N/A"}
@@ -244,20 +259,20 @@ const FaultCalculator = () => {
   --------------------------------
   Compensation Calculator Results:
   --------------------------------
-  ${compensationDetails || "N/A"}
+  ${calculationResult || "N/A"}
   --------------------------------
-  Issue Description:
-  [Please describe the issue here...]
     `;
-  
+
     const body = encodeURIComponent(details);
-  
+
     // Open the user's email client with pre-filled details
-    window.location.href = `mailto:your-email@example.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:relay-react-app@zycore.co.uk?subject=${subject}&body=${body}`;
   };
 
+  // Define state variable for rules expansion
   const [rulesExpanded, setRulesExpanded] = useState(false);
 
+  // Return the JSX for the FaultCalculator component
   return (
     <div className="app-container">
       <MenuBar currentPage="fault" />
@@ -287,7 +302,7 @@ const FaultCalculator = () => {
                 <label>Fault Subtype:*</label>
                 <select
                   value={faultSubtype}
-                  onChange={(e) => setFaultSubtype(e.target.value)}
+                  onChange={(e) => setFaultSubtype(e.target.value)} // Set the fault subtype
                 >
                   <option value="">-- Select Fault Subtype --</option>
                   {faultSubtypes[serviceType].map((subtype, index) => (
@@ -304,7 +319,7 @@ const FaultCalculator = () => {
               <input
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={(e) => setStartDate(e.target.value)} // Set the start date
               />
             </div>
 
@@ -313,7 +328,7 @@ const FaultCalculator = () => {
               <input
                 type="date"
                 value={clearedDate}
-                onChange={(e) => setClearedDate(e.target.value)}
+                onChange={(e) => setClearedDate(e.target.value)} // Set the cleared date
               />
             </div>
 
@@ -322,7 +337,7 @@ const FaultCalculator = () => {
               <input
                 type="date"
                 value={closedDate}
-                onChange={(e) => setClosedDate(e.target.value)}
+                onChange={(e) => setClosedDate(e.target.value)} // Set the closed date
               />
             </div>
 
@@ -337,7 +352,7 @@ const FaultCalculator = () => {
                 <button
                   type="button"
                   className="copy-button"
-                  onClick={handleCopy}
+                  onClick={handleCopy} // Call handleCopy function
                 >
                   Copy
                 </button>
@@ -346,7 +361,7 @@ const FaultCalculator = () => {
                 <button
                   type="button"
                   className="reset-button"
-                  onClick={handleReset}
+                  onClick={handleReset} // Call handleReset function
                 >
                   Reset
                 </button>
@@ -363,13 +378,13 @@ const FaultCalculator = () => {
             </div>
           </form>
 
-          {compensation !== null && (
+          {calculationResult !== null && (
             <div className="result" style={{ textAlign: "left" }}>
               <h3 style={{ textAlign: "center", whiteSpace: "pre-wrap" }}>
                 Compensation Details
               </h3>
               <pre style={{ textAlign: "left", whiteSpace: "pre-wrap" }}>
-                {compensationDetails}
+                {calculationResult}
               </pre>
             </div>
           )}
@@ -377,7 +392,7 @@ const FaultCalculator = () => {
         <div className="calculator-container">
           <h2
             className="collapsible-header"
-            onClick={() => setRulesExpanded(!rulesExpanded)}
+            onClick={() => setRulesExpanded(!rulesExpanded)} // Toggle rulesExpanded state
           >
             Calculation Rules {rulesExpanded ? "▲" : "▼"}
           </h2>
@@ -410,8 +425,8 @@ const FaultCalculator = () => {
                 included in compensation.
               </p>
               <p>
-                If the reported fault subtype is not a "Total loss of Service" fault then no
-                automatic compensation is due.
+                If the reported fault subtype is not a "Total loss of Service"
+                fault then no automatic compensation is due.
               </p>
             </div>
           )}

@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import '../styles/styles.css'
 import { FaSun, FaMoon } from 'react-icons/fa'
 
+// Define the MenuBar component
 const MenuBar = ({ currentPage }) => {
   const navigate = useNavigate()
   const [version, setVersion] = useState('')
   const [darkMode, setDarkMode] = useState(false)
   let versionLive = `0.1.8`
 
+  // Fetch the version from the package.json file
   useEffect(() => {
     const fetchVersion = async () => {
       try {
@@ -39,6 +41,7 @@ const MenuBar = ({ currentPage }) => {
     document.body.classList.toggle('dark-mode', newMode)
   }
 
+  // Define the pages and their labels
   const pages = [
     { name: 'home', label: 'Home' },
     { name: 'fault', label: 'Fault Calc' },
@@ -47,6 +50,7 @@ const MenuBar = ({ currentPage }) => {
     { name: 'info', label: 'About' },
   ]
 
+  // Return the JSX for the MenuBar component
   return (
     <nav
       className="menu-bar"

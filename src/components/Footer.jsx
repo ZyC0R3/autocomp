@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
+// Define the Footer component
 const Footer = () => {
   const [showFooter, setShowFooter] = useState(true)
 
@@ -11,6 +12,7 @@ const Footer = () => {
     return () => clearTimeout(timer) // Cleanup the timer on component unmount
   }, [])
 
+  // Return the JSX for the Footer component
   return (
     showFooter && (
       <footer className="app-footer fixed-footer">

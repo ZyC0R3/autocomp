@@ -18,7 +18,9 @@ const OrderPage = () => {
     e.preventDefault();
 
     if (!orderType || !orderDate || !ccdDate || !serviceLiveDate) {
-      alert("Please fill out all required fields");
+      setCalculationResult(
+        `I can not work out compensation without all the required information.`
+      );
       return;
     }
 
@@ -38,48 +40,115 @@ const OrderPage = () => {
         Math.ceil((serviceLive - confirmedCommitment) / (1000 * 60 * 60 * 24))
       );
     }
-    console.log(missedVisitDate, confirmedCommitment);
+    // console.log(`ORDER BREAKPOINT 1 ${missedVisitDate}, ${confirmedCommitment}`);
     if (visitMissed) {
       if (missedVisitDate < confirmedCommitment) {
-        
-        if (visitReason === "OR Missed" || visitReason === "OR Changed after or on CCD") {
+        if (
+          visitReason === "OR Missed" ||
+          visitReason === "OR Changed after or on CCD"
+          // console.log(`ORDER BREAKPOINT 1.1: ${missedVisitDate}, ${confirmedCommitment}`);
+        ) {
           missedVisitCompensation = missedVisitRate;
-          console.log("1 Missed Visit Compensation: ", missedVisitCompensation);
         }
       } else if (
         missedVisitDate >= confirmedCommitment &&
         serviceLive >= missedVisitDate
+        // console.log(`ORDER BREAKPOINT 1.2: ${missedVisitDate}, ${confirmedCommitment} & ${serviceLive}`);
       ) {
-        if (visitReason === "OR Missed " || visitReason === "OR Changed after or on CCD") {
+        if (
+          visitReason === "OR Missed " ||
+          visitReason === "OR Changed after or on CCD"
+          // console.log(`ORDER BREAKPOINT 1.3: ${visitReason}`);
+        ) {
           missedVisitCompensation = missedVisitRate;
-          console.log("2 Missed Visit Compensation: ", missedVisitCompensation);
         }
       }
       if (
         visitReason === "Customer Unavailable" ||
         visitReason === "Customer Changed Date"
+        // console.log(`ORDER BREAKPOINT 1.4: $visitReason`);
       ) {
         missedVisitCompensation = 0;
-
-        setCalculationResult(
-          `Order Compensation Calculation for ${orderType} Order\n\n` +
-            `Order Placed: ${orderDate}\n` +
-            `Confirmed Commitment Date: ${ccdDate}\n` +
-            `Service Live Date: ${serviceLiveDate}\n\n` +
-            `Missed Visit: ${visitMissed ? "Yes" : "No"}\n` +
-            `Old Visit Date: ${oldVisitDate}\n` +
-            `New Visit Date: ${newVisitDate}\n\n` +
-            (visitMissed ? `Missed Visit Reason: ${visitReason}\n` : "") +
-            `Delayed caused by customer, No Compensation due.`
-        );
+        if (serviceLive <= confirmedCommitment) {
+          setCalculationResult(
+            `Order Compensation Calculation for ${orderType} Order\n\n` +
+              `Order Placed: ${orderDate}\n` +
+              `Confirmed Commitment Date: ${ccdDate}\n` +
+              `Service Live Date: ${serviceLiveDate}\n\n` +
+              `No automatic compensation due as the service went live on or before or Confirmed Commitment Date.`
+          );
+          // console.log(`ORDER BREAKPOINT 1.5: ${serviceLive}, ${confirmedCommitment}`);
+          return;
+        } else {
+          setCalculationResult(
+            `Order Compensation Calculation for ${orderType} Order\n\n` +
+              `Order Placed: ${orderDate}\n` +
+              `Confirmed Commitment Date: ${ccdDate}\n` +
+              `Service Live Date: ${serviceLiveDate}\n\n` +
+              `Missed Visit: ${visitMissed ? "Yes" : "No"}\n` +
+              `Old Visit Date: ${oldVisitDate}\n` +
+              `New Visit Date: ${newVisitDate}\n\n` +
+              (visitMissed ? `Missed Visit Reason: ${visitReason}\n` : "") +
+              `Delayed caused by customer, No Compensation due.`
+          );
+        }
+        // console.log(`ORDER BREAKPOINT 2: main calculation`);
         return;
       }
     }
-
+    // Cap the total days delayed at 60
     totalDaysDelayed = Math.min(totalDaysDelayed, 60);
     const totalCompensation =
       totalDaysDelayed * dailyRate + missedVisitCompensation;
 
+    if (totalDaysDelayed === 0 && missedVisitCompensation === 0) {
+      setCalculationResult(
+        `Order Compensation Calculation for ${orderType} Order\n\n` +
+          `Order Placed: ${orderDate}\n` +
+          `Confirmed Commitment Date: ${ccdDate}\n` +
+          `Service Live Date: ${serviceLiveDate}\n\n` +
+          `No automatic compensation due as the service went live on or before or Confirmed Commitment Date.`
+      );
+      // console.log(`ORDER BREAKPOINT 3: ${totalDaysDelayed}, ${missedVisitCompensation}`);
+      return;
+    }
+
+    if (
+      totalDaysDelayed === 0 &&
+      missedVisitCompensation != 0 &&
+      visitReason === "OR Changed after or on CCD"
+    ) {
+      setCalculationResult(
+        `Please recheck visit reason and CCD Date as this indicates that the visit was missed after the CCD, But service went live before the CCD date proivided.`
+      );
+      // console.log(`ORDER BREAKPOINT 4: CCD Date and Visit Reason incorrect`);
+      return;
+    }
+
+    // If there are no days delayed but there is missed visit compensation
+    if (totalDaysDelayed === 0 && missedVisitCompensation != 0) {
+      setCalculationResult(
+        `Order Compensation Calculation for ${orderType} Order\n\n` +
+          `Order Placed: ${orderDate}\n` +
+          `Confirmed Commitment Date: ${ccdDate}\n` +
+          `Service Live Date: ${serviceLiveDate}\n\n` +
+          `Missed Visit: ${visitMissed ? "Yes" : "No"}\n` +
+          (visitMissed ? `Missed Visit Reason: ${visitReason}\n` : "") +
+          (missedVisitCompensation > 0
+            ? `Missed Visit Compensation: £${missedVisitCompensation.toFixed(
+                2
+              )}\n`
+            : "") +
+          (visitMissed ? `Old Visit Date: ${oldVisitDate}\n` : "") +
+          (visitMissed ? `New Visit Date: ${newVisitDate}\n\n` : "") +
+          `Credit to be applied: ${totalCompensation.toFixed(2)}`
+      );
+
+      // console.log(`ORDER BREAKPOINT 5: ${totalDaysDelayed}, ${missedVisitCompensation}`);
+      return;
+    }
+
+    // Set the calculation result
     setCalculationResult(
       `Order Compensation Calculation for ${orderType} Order\n\n` +
         `Order Placed: ${orderDate}\n` +
@@ -100,8 +169,10 @@ const OrderPage = () => {
         )} is ${(totalCompensation - missedVisitCompensation).toFixed(2)}\n\n` +
         `Credit to be applied: ${totalCompensation.toFixed(2)}`
     );
+    // console.log(`ORDER BREAKPOINT 6: ${totalDaysDelayed}, ${missedVisitCompensation}`);
   };
 
+  // Define function to handle resetting the form
   const handleReset = () => {
     setOrderType("");
     setOrderDate("");
@@ -114,17 +185,22 @@ const OrderPage = () => {
     setCalculationResult("");
   };
 
+  // Define function to handle copying the result to the clipboard
   const handleCopy = () => {
     if (calculationResult) {
       navigator.clipboard.writeText(calculationResult);
     }
   };
 
+  // Define function to handle reporting issues
   const handleReportIssue = () => {
     const subject = encodeURIComponent("AutoComp Order Issue Report");
 
     // Collect relevant form data
     const details = `
+  Issue Description:
+  [Please describe the issue here...]
+  --------------------------------
   Issue Reported from AutoComp Order Calculator
   --------------------------------
   Order Type: ${orderType || "N/A"}
@@ -140,18 +216,18 @@ const OrderPage = () => {
   --------------------------------
   ${calculationResult || "N/A"}
   --------------------------------
-  Issue Description:
-  [Please describe the issue here...]
     `;
 
     const body = encodeURIComponent(details);
 
     // Open the user's email client with pre-filled details
-    window.location.href = `mailto:your-email@example.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:relay-react-app@zycore.co.uk?subject=${subject}&body=${body}`;
   };
 
+  // Define state variable for rules expansion
   const [rulesExpanded, setRulesExpanded] = useState(false);
 
+  // Return the JSX for the OrderPage component
   return (
     <div className="app-container">
       <MenuBar currentPage="order" />
@@ -165,7 +241,7 @@ const OrderPage = () => {
               <label>Order Type:*</label>
               <select
                 value={orderType}
-                onChange={(e) => setOrderType(e.target.value)}
+                onChange={(e) => setOrderType(e.target.value)} // Update orderType state
               >
                 <option value="">-- Select Order Type --</option>
                 <option value="New Provide">New Provide</option>
@@ -179,7 +255,7 @@ const OrderPage = () => {
               <input
                 type="date"
                 value={orderDate}
-                onChange={(e) => setOrderDate(e.target.value)}
+                onChange={(e) => setOrderDate(e.target.value)} // Update orderDate state
               />
             </div>
 
@@ -188,7 +264,7 @@ const OrderPage = () => {
               <input
                 type="date"
                 value={ccdDate}
-                onChange={(e) => setCcdDate(e.target.value)}
+                onChange={(e) => setCcdDate(e.target.value)} // Update ccdDate state
               />
             </div>
 
@@ -196,7 +272,7 @@ const OrderPage = () => {
               <input
                 type="checkbox"
                 checked={visitMissed}
-                onChange={() => setVisitMissed(!visitMissed)}
+                onChange={() => setVisitMissed(!visitMissed)} // Toggle visitMissed state
               />
               <label>Scheduled Visit Missed or Order Delayed?</label>
             </div>
@@ -209,7 +285,7 @@ const OrderPage = () => {
                     <input
                       type="date"
                       value={oldVisitDate}
-                      onChange={(e) => setOldVisitDate(e.target.value)}
+                      onChange={(e) => setOldVisitDate(e.target.value)} // Update oldVisitDate state
                     />
                   </div>
                   <div className="form-group" style={{ width: "48%" }}>
@@ -217,16 +293,16 @@ const OrderPage = () => {
                     <input
                       type="date"
                       value={newVisitDate}
-                      onChange={(e) => setNewVisitDate(e.target.value)}
+                      onChange={(e) => setNewVisitDate(e.target.value)} // Update newVisitDate state
                     />
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label>Reason for Missed Vist or Order Delay:</label>
+                  <label>Reason for Missed Visit or Order Delay:</label>
                   <select
                     value={visitReason}
-                    onChange={(e) => setVisitReason(e.target.value)}
+                    onChange={(e) => setVisitReason(e.target.value)} // Update visitReason state
                   >
                     <option value="">-- Select Reason --</option>
                     <option value="OR Changed prior to CCD">
@@ -253,7 +329,7 @@ const OrderPage = () => {
               <input
                 type="date"
                 value={serviceLiveDate}
-                onChange={(e) => setServiceLiveDate(e.target.value)}
+                onChange={(e) => setServiceLiveDate(e.target.value)} // Update serviceLiveDate state
               />
             </div>
 
@@ -265,7 +341,7 @@ const OrderPage = () => {
                 <button
                   type="button"
                   className="copy-button"
-                  onClick={handleCopy}
+                  onClick={handleCopy} // Call handleCopy function
                 >
                   Copy
                 </button>
@@ -274,7 +350,7 @@ const OrderPage = () => {
                 <button
                   type="button"
                   className="reset-button"
-                  onClick={handleReset}
+                  onClick={handleReset} // Call handleReset function
                 >
                   Reset
                 </button>
@@ -292,16 +368,20 @@ const OrderPage = () => {
           </form>
 
           {calculationResult && (
-            <div className="result" style={{ textAlign: "left" }}>
-              <h3 style={{ textAlign: "center" }}>Compensation Details</h3>
-              <pre>{calculationResult}</pre>
+            <div className="result">
+              <h3 style={{ textAlign: "center", whiteSpace: "pre-wrap" }}>
+                Compensation Details
+              </h3>
+              <pre style={{ textAlign: "left", whiteSpace: "pre-wrap" }}>
+                {calculationResult}
+              </pre>
             </div>
           )}
         </div>
         <div className="calculator-container">
           <h2
             className="collapsible-header"
-            onClick={() => setRulesExpanded(!rulesExpanded)}
+            onClick={() => setRulesExpanded(!rulesExpanded)} // Toggle rulesExpanded state
           >
             Calculation Rules {rulesExpanded ? "▲" : "▼"}
           </h2>

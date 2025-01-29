@@ -4,6 +4,7 @@ import MenuBar from "./MenuBar";
 import Footer from "./Footer";
 
 const MSOPage = () => {
+  // Define state variables for form inputs and calculation result
   const [msoReference, setMsoReference] = useState("");
   const [msoStartDate, setMsoStartDate] = useState("");
   const [msoEndDate, setMsoEndDate] = useState("");
@@ -13,6 +14,7 @@ const MSOPage = () => {
   const [calculationResult, setCalculationResult] = useState(null);
   const [bankHolidays, setBankHolidays] = useState([]);
 
+  // Fetch bank holidays on component mount
   useEffect(() => {
     const fetchBankHolidays = async () => {
       try {
@@ -29,33 +31,14 @@ const MSOPage = () => {
     fetchBankHolidays();
   }, []);
 
+  // Check if a given date is a working day (Mon-Fri, excluding bank holidays)
   const isWorkingDay = (date) => {
     const day = date.getDay(); // 0 = Sunday, 6 = Saturday
     const formattedDate = date.toISOString().split("T")[0];
     return day !== 0 && day !== 6 && !bankHolidays.includes(formattedDate); // Exclude weekends & bank holidays
   };
 
-  const calculateWorkingDays = (start, end) => {
-    let count = 0;
-    let currentDate = new Date(start);
-    let workingDaysSkipped = 0;
-
-    while (currentDate <= end) {
-      const formattedDate = currentDate.toISOString().split("T")[0];
-      if (isWorkingDay(currentDate)) {
-        if (workingDaysSkipped < 2) {
-          workingDaysSkipped++;
-        } else {
-          count++;
-        }
-      } else if (workingDaysSkipped >= 2) {
-        count++; // Include weekends after the first two working days are skipped
-      }
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
-    return count;
-  };
-
+  // Handle form submission and result calculation
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -65,10 +48,14 @@ const MSOPage = () => {
       !msoEndDate ||
       (!faultReportedSameDay && (!faultReportDate || !faultResolvedDate))
     ) {
-      alert("Please fill out all required fields");
+      setCalculationResult(
+        `I can not work out compensation without all the required information.`
+      );
+      //console.log(`MSO BREAKPOINT 1: Missing required information`);
       return;
     }
 
+    // Validate dates
     const startDate = new Date(msoStartDate);
     const endDate = new Date(msoEndDate);
     const reportDate = faultReportedSameDay
@@ -78,8 +65,18 @@ const MSOPage = () => {
       ? endDate
       : new Date(faultResolvedDate);
 
+    if (endDate <= startDate) {
+      setCalculationResult(
+        `MSO resolved date must be after the fault report date, Please check the dates provided.`
+      );
+      //console.log(`MSO BREAKPOINT 2: MSO resolved date must be after the fault report date`);
+      return;
+    }
     if (resolveDate <= reportDate) {
-      alert("Fault resolved date must be after the fault report date");
+      setCalculationResult(
+        `Fault resolved date must be after the fault report date`
+      );
+      //console.log(`MSO BREAKPOINT 3: Fault resolved date must be after the fault report date`);
       return;
     }
 
@@ -95,6 +92,7 @@ const MSOPage = () => {
     let totalDays = 0;
     let currentDate = new Date(adjustedStartDate);
 
+    // Calculate total working days
     while (currentDate <= adjustedEndDate) {
       if (isWorkingDay(currentDate)) {
         if (workingDaysSkipped < 2) {
@@ -108,6 +106,7 @@ const MSOPage = () => {
       currentDate.setDate(currentDate.getDate() + 1);
     }
 
+    // Calculate compensation
     const dailyRate = 9.76;
     totalDays = Math.min(totalDays, 60); // Cap at 60 days
     const totalCompensation = totalDays * dailyRate;
@@ -120,9 +119,24 @@ const MSOPage = () => {
           `MSO End Date: ${msoEndDate}\n\n` +
           `No automatic compensation due as resolved in first 2 working days.`
       );
+      // console.log(`MSO BREAKPOINT 4: No automatic compensation due as resolved in first 2 working days`);
       return;
     }
 
+    if (msoStartDate === faultReportDate) {
+      setCalculationResult(
+        `MSO Compensation Calculation\n\n` +
+          `MSO Reference: ${msoReference}\n` +
+          `MSO Start Date: ${msoStartDate}\n` +
+          `MSO End Date: ${msoEndDate}\n\n` +
+          `Fault Reported Same Day: Yes\n` +
+          `Total Days Covered: ${totalDays}\n` +
+          `Compensation: ${totalCompensation.toFixed(2)}\n\n` +
+          `Credit to be applied: ${totalCompensation.toFixed(2)}`
+      );
+      // console.log(`MSO BREAKPOINT 5: Fault reported same day but checkbox not checked`);
+      return;
+    }
     setCalculationResult(
       `MSO Compensation Calculation\n\n` +
         `MSO Reference: ${msoReference}\n` +
@@ -136,6 +150,7 @@ const MSOPage = () => {
         `Compensation: ${totalCompensation.toFixed(2)}\n\n` +
         `Credit to be applied: ${totalCompensation.toFixed(2)}`
     );
+    // console.log(`MSO BREAKPOINT 6: Main calculation result`);
   };
 
   // Handle reset button
@@ -156,11 +171,15 @@ const MSOPage = () => {
     }
   };
 
+  // Handle report issue button
   const handleReportIssue = () => {
     const subject = encodeURIComponent("AutoComp MSO Issue Report");
 
     // Collect relevant form data
     const details = `
+  Issue Description:
+  [Please describe the issue here...]
+  --------------------------------
   Issue Reported from AutoComp MSO Tool
   --------------------------------
   MSO Reference: ${msoReference || "N/A"}
@@ -174,22 +193,21 @@ const MSOPage = () => {
   --------------------------------
   ${calculationResult || "N/A"}
   --------------------------------
-  Issue Description:
-  [Please describe the issue here...]
     `;
 
     const body = encodeURIComponent(details);
 
     // Open the user's email client with pre-filled details
-    window.location.href = `mailto:your-email@example.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:relay-react-app@zycore.co.uk?subject=${subject}&body=${body}`;
   };
 
+  // Define state variable for rules expansion
   const [rulesExpanded, setRulesExpanded] = useState(false);
 
+  // Render the MSO Compensation Calculator
   return (
     <div className="app-container">
       <MenuBar currentPage="mso" />
-
       <main className="content">
         <h1>MSO Compensation Calculator</h1>
         <p>Calculate compensation for MSO's - Mass Service Outages</p>
@@ -200,7 +218,7 @@ const MSOPage = () => {
               <input
                 type="text"
                 value={msoReference}
-                onChange={(e) => setMsoReference(e.target.value)}
+                onChange={(e) => setMsoReference(e.target.value)} // Call setMsoReference function
               />
             </div>
             <div className="form-row">
@@ -209,7 +227,7 @@ const MSOPage = () => {
                 <input
                   type="date"
                   value={msoStartDate}
-                  onChange={(e) => setMsoStartDate(e.target.value)}
+                  onChange={(e) => setMsoStartDate(e.target.value)} // Call setMsoStartDate function
                 />
               </div>
               <div className="form-group" style={{ width: "48%" }}>
@@ -217,7 +235,7 @@ const MSOPage = () => {
                 <input
                   type="date"
                   value={msoEndDate}
-                  onChange={(e) => setMsoEndDate(e.target.value)}
+                  onChange={(e) => setMsoEndDate(e.target.value)} // Call setMsoEndDate function
                 />
               </div>
             </div>
@@ -225,7 +243,7 @@ const MSOPage = () => {
               <input
                 type="checkbox"
                 checked={faultReportedSameDay}
-                onChange={() => setFaultReportedSameDay(!faultReportedSameDay)}
+                onChange={() => setFaultReportedSameDay(!faultReportedSameDay)} // Toggle faultReportedSameDay state
               />
               <label>
                 Check box if fault reported on the same day MSO start date.
@@ -238,7 +256,7 @@ const MSOPage = () => {
                   <input
                     type="date"
                     value={faultReportDate}
-                    onChange={(e) => setFaultReportDate(e.target.value)}
+                    onChange={(e) => setFaultReportDate(e.target.value)} // Call setFaultReportDate function
                   />
                 </div>
                 <div className="form-group" style={{ width: "48%" }}>
@@ -246,7 +264,7 @@ const MSOPage = () => {
                   <input
                     type="date"
                     value={faultResolvedDate}
-                    onChange={(e) => setFaultResolvedDate(e.target.value)}
+                    onChange={(e) => setFaultResolvedDate(e.target.value)} // Call setFaultResolvedDate function
                   />
                 </div>
               </div>
@@ -260,7 +278,7 @@ const MSOPage = () => {
                 <button
                   type="button"
                   className="copy-button"
-                  onClick={handleCopy}
+                  onClick={handleCopy} // Call handleCopy function
                 >
                   {" "}
                   Copy{" "}
@@ -270,7 +288,7 @@ const MSOPage = () => {
                 <button
                   type="button"
                   className="reset-button"
-                  onClick={handleReset}
+                  onClick={handleReset} // Call handleReset function
                 >
                   {" "}
                   Reset{" "}
@@ -294,7 +312,6 @@ const MSOPage = () => {
                 Compensation Details
               </h3>
               <pre style={{ textAlign: "left", whiteSpace: "pre-wrap" }}>
-                {" "}
                 {calculationResult}
               </pre>
             </div>
@@ -303,7 +320,7 @@ const MSOPage = () => {
         <div className="calculator-container">
           <h2
             className="collapsible-header"
-            onClick={() => setRulesExpanded(!rulesExpanded)}
+            onClick={() => setRulesExpanded(!rulesExpanded)} // Toggle rulesExpanded state
           >
             Calculation Rules {rulesExpanded ? "▲" : "▼"}
           </h2>
