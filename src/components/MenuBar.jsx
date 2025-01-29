@@ -7,7 +7,7 @@ const MenuBar = ({ currentPage }) => {
   const navigate = useNavigate();
   const [version, setVersion] = useState('');
   const [darkMode, setDarkMode] = useState(false);
-  let versionLive = `0.1.6`;
+  let versionLive = `0.1.7`;
 
   useEffect(() => {
     const fetchVersion = async () => {
