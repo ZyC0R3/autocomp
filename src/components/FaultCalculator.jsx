@@ -297,8 +297,20 @@ const FaultCalculator = () => {
             </div>
           )}
         </div>
+        <div className="info-container">
+          <h2>Calculation Rules</h2>
+          <p>The Fault Compensation Calculator follows these rules:</p>
+          <ul>
+            <li>Compensation is provided for total loss of service faults only at £9.76 per day.</li>
+            <li>The first 48 working hours after the fault is raised are not counted.</li>
+            <li>Compensation is calculated from the end of the 48-hour exclusion period until the day before the fault is cleared.</li>
+            <li>If the fault was not cleared within 60 days, compensation is capped at 60 days.</li>
+            <li>Only working days (Monday-Friday) are considered within the 48-hour exclusion period, excluding weekends and UK bank holidays.</li>
+            <li>After the first 48 working hours, weekends and bank holidays are included in compensation.</li>
+            <li>If the reported fault subtype is not "No Connection," no automatic compensation is due.</li>
+          </ul>
+        </div>
       </main>
-
       <Footer />
     </div>
   );
