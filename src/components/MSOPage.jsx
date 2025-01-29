@@ -133,7 +133,8 @@ const MSOPage = () => {
           ? `Fault Report Date: ${faultReportDate}\nFault Resolved Date: ${faultResolvedDate}\n`
           : "") +
         `Total Days Covered: ${totalDays}\n` +
-        `Compensation: ${totalCompensation.toFixed(2)}`
+        `Compensation: ${totalCompensation.toFixed(2)}\n\n` +
+        `Credit to be applied: ${totalCompensation.toFixed(2)}`
     );
   };
 

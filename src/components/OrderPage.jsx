@@ -25,7 +25,7 @@ const OrderPage = () => {
     const orderPlaced = new Date(orderDate);
     const confirmedCommitment = new Date(ccdDate);
     const serviceLive = new Date(serviceLiveDate);
-    const missedVisitDate = visitMissed ? new Date(newVisitDate) : null;
+    const missedVisitDate = visitMissed ? new Date(oldVisitDate) : null;
 
     let totalDaysDelayed = 0;
     let missedVisitCompensation = 0;
@@ -38,18 +38,21 @@ const OrderPage = () => {
         Math.ceil((serviceLive - confirmedCommitment) / (1000 * 60 * 60 * 24))
       );
     }
-
+    console.log(missedVisitDate, confirmedCommitment);
     if (visitMissed) {
       if (missedVisitDate < confirmedCommitment) {
-        if (visitReason === "OR Missed") {
+        
+        if (visitReason === "OR Missed" || visitReason === "OR Changed after or on CCD") {
           missedVisitCompensation = missedVisitRate;
+          console.log("1 Missed Visit Compensation: ", missedVisitCompensation);
         }
       } else if (
         missedVisitDate >= confirmedCommitment &&
         serviceLive >= missedVisitDate
       ) {
-        if (visitReason === "OR Missed") {
+        if (visitReason === "OR Missed " || visitReason === "OR Changed after or on CCD") {
           missedVisitCompensation = missedVisitRate;
+          console.log("2 Missed Visit Compensation: ", missedVisitCompensation);
         }
       }
       if (
@@ -156,7 +159,6 @@ const OrderPage = () => {
       <main className="content">
         <h1>Delayed Order Compensation Calculator</h1>
         <h3>Calculate compensation for Order delays</h3>
-        <p>This Caclulator is still in testing, act accordingly.</p>
         <div className="calculator-container">
           <form onSubmit={handleSubmit}>
             <div className="form-group">
@@ -227,7 +229,12 @@ const OrderPage = () => {
                     onChange={(e) => setVisitReason(e.target.value)}
                   >
                     <option value="">-- Select Reason --</option>
-                    <option value="OR Changed">OR Changed</option>
+                    <option value="OR Changed prior to CCD">
+                      OR Changed prior to CCD
+                    </option>
+                    <option value="OR Changed after or on CCD">
+                      OR Changed after or on CCD
+                    </option>
                     <option value="OR Missed">OR Missed</option>
                     <option value="Jeopardy Delay">Jeopardy Delay</option>
                     <option value="Customer Unavailable">
