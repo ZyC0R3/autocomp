@@ -103,6 +103,12 @@ const FaultCalculator = () => {
     adjustedClearedDate.setDate(adjustedClearedDate.getDate() - 1);
   
     const compensableDays = calculateDays(compensationStartDate, adjustedClearedDate);
+
+    if (adjustedClearedDate < compensationStartDate)
+    {
+      console.log(`-1`);
+    }
+    
     if (compensableDays <= 0) {
       setCompensationDetails(
         `Fault - ${faultSubtype}\n\n` +
