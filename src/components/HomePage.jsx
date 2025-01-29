@@ -11,12 +11,9 @@ const HomePage = () => {
     <div className="app-container">
       <MenuBar currentPage="home" />
 
-      <header className="app-header">
+      <main className="home-content">
         <h1>AutoComp Tools</h1>
         <p>Choose a tool to get started</p>
-      </header>
-
-      <main className="home-content">
         <div className="home-box">
           <h2>Fault Calculator</h2>
           <button

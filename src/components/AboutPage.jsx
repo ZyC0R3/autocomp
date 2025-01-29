@@ -91,6 +91,14 @@ const AboutPage = () => {
                   </ul>
                 </td>
               </tr>
+              <tr>
+                <td>Version 0.1.7</td>
+                <td>
+                  <ul>
+                    <li>Added inital MSO and Order Calculator</li>
+                  </ul>
+                </td>
+              </tr>
             </tbody>
           </table>
 

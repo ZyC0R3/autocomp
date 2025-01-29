@@ -62,7 +62,6 @@ const FaultCalculator = () => {
     // If fault type is not "No Connection"
     if (faultSubtype !== 'No Connection' && faultSubtype !== 'No Sync' && faultSubtype !== 'No Dial Tone') {
       setCompensationDetails(
-        `AUTOCOMP TEAM\n` +
         `Fault - ${faultSubtype}\n\n` +
         `No automatic compensation due for the selected fault subtype.\n` +
         `Automatic compensation is only applicable for faults with Total Loss of Service.`
@@ -74,7 +73,6 @@ const FaultCalculator = () => {
     // If the start date and cleared date are the same day
     if (faultStart.getTime() === faultCleared.getTime()) {
       setCompensationDetails(
-        `AUTOCOMP TEAM\n` +
         `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
         `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -89,7 +87,6 @@ const FaultCalculator = () => {
     const daysBetween = calculateDays(faultStart, faultCleared);
     if (daysBetween <= 2) {
       setCompensationDetails(
-        `AUTOCOMP TEAM\n` +
         `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
         `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -108,7 +105,6 @@ const FaultCalculator = () => {
     const compensableDays = calculateDays(compensationStartDate, adjustedClearedDate);
     if (compensableDays <= 0) {
       setCompensationDetails(
-        `AUTOCOMP TEAM\n` +
         `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
         `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -129,7 +125,6 @@ const FaultCalculator = () => {
     if (compensableDays >= 60) {
       const compensableDaysCap = 60
       setCompensationDetails(
-        `AUTOCOMP TEAM\n` +
         `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
         `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -144,7 +139,6 @@ const FaultCalculator = () => {
   
     setCompensation(totalCompensation);
     setCompensationDetails(
-      `AUTOCOMP TEAM\n` +
       `Fault - ${faultSubtype}\n\n` +
       `Fault Raised: ${formatDate(faultStart)}\n` +
       `Fault Cleared: ${formatDate(faultCleared)}\n` +
@@ -294,9 +288,9 @@ const FaultCalculator = () => {
           </form>
 
           {compensation !== null && (
-            <div className="result">
-              <h3>Compensation Details</h3>
-              <pre>{compensationDetails}</pre>
+            <div className="result" style={{ textAlign: 'left' }}>
+              <h3 style={{textAlign: 'center',whiteSpace: 'pre-wrap' }}>Compensation Details</h3>
+              <pre style={{whiteSpace: 'pre-wrap' }}>{compensationDetails}</pre>
             </div>
           )}
         </div>
