@@ -55,7 +55,7 @@ const MSOPage = () => {
     setFaultReportedSameDay('');
     setFaultReportDate('');
     setFaultResolvedDate('');
-    setCalculationResult('');
+    setCalculationResult(null);
   };
 
    // Handle copy button
