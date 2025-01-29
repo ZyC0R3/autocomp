@@ -60,8 +60,8 @@ const MSOPage = () => {
 
    // Handle copy button
    const handleCopy = () => {
-    if (compensationDetails) {
-      navigator.clipboard.writeText(compensationDetails);
+    if (calculationResult) {
+      navigator.clipboard.writeText(calculationResult);
     }
   };
 
