@@ -186,13 +186,13 @@ const OrderPage = () => {
         <h2>Calculation Rules</h2>
         <p>The Order Compensation Calculator follows these rules:</p>
         <ul>
-          <li>Compensation is provided for delayed orders at £6.10 per day.</li>
-          <li>If the service goes live after the Confirmed Commitment Date (CCD), compensation starts from the day after the CCD.</li>
-          <li>If a scheduled visit was missed or delayed, additional compensation of £30.49 is applied only if the reason was due to OpenReach."</li>
-          <li>If the reason for the missed visit was "Customer Unavailable" or "Customer Changed Date," no missed visit compensation is provided.</li>
-          <li>If the missed visit occurred before the CCD, no delay compensation is provided, but the missed visit compensation may still apply.</li>
-          <li>If the missed visit occurred after the CCD, compensation applies from the CCD date to the live date.</li>
-          <li>Compensation is capped at a maximum of 60 days.</li>
+          <p>Compensation is provided for delayed orders at £6.10 per day.</p>
+          <p>If the service goes live after the Confirmed Commitment Date (CCD), compensation starts from the day after the CCD.</p>
+          <p>If a scheduled visit was missed or delayed, additional compensation of £30.49 is applied only if the reason was due to OpenReach."</p>
+          <p>If the reason for the missed visit was "Customer Unavailable" or "Customer Changed Date," no missed visit compensation is provided.</p>
+          <p>If the missed visit occurred before the CCD, no delay compensation is provided, but the missed visit compensation may still apply.</p>
+          <p>If the missed visit occurred after the CCD, compensation applies from the CCD date to the live date.</p>
+          <p>Compensation is capped at a maximum of 60 days.</p>
         </ul>
       </div>
       </main>
