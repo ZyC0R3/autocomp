@@ -10,7 +10,7 @@ const MSOPage = () => {
   const [faultReportedSameDay, setFaultReportedSameDay] = useState(false);
   const [faultReportDate, setFaultReportDate] = useState('');
   const [faultResolvedDate, setFaultResolvedDate] = useState('');
-  const [calculationResult, setCalculationResult] = useState('');
+  const [calculationResult, setCalculationResult] = useState(null);
 
   const handleSubmit = (e) => {
     e.preventDefault();
