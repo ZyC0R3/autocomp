@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../styles/styles.css';
 import MenuBar from './MenuBar';
 import Footer from './Footer';
@@ -11,6 +11,48 @@ const MSOPage = () => {
   const [faultReportDate, setFaultReportDate] = useState('');
   const [faultResolvedDate, setFaultResolvedDate] = useState('');
   const [calculationResult, setCalculationResult] = useState(null);
+  const [bankHolidays, setBankHolidays] = useState([]);
+
+  useEffect(() => {
+    const fetchBankHolidays = async () => {
+      try {
+        const response = await fetch('https://www.gov.uk/bank-holidays.json');
+        const data = await response.json();
+        const englandWalesHolidays = data['england-and-wales'].events.map(event => event.date);
+        setBankHolidays(englandWalesHolidays);
+      } catch (error) {
+        console.error('Error fetching bank holidays:', error);
+      }
+    };
+    fetchBankHolidays();
+  }, []);
+
+  const isWorkingDay = (date) => {
+    const day = date.getDay(); // 0 = Sunday, 6 = Saturday
+    const formattedDate = date.toISOString().split('T')[0];
+    return day !== 0 && day !== 6 && !bankHolidays.includes(formattedDate); // Exclude weekends & bank holidays
+  };
+
+  const calculateWorkingDays = (start, end) => {
+    let count = 0;
+    let currentDate = new Date(start);
+    let workingDaysSkipped = 0;
+    
+    while (currentDate <= end) {
+      const formattedDate = currentDate.toISOString().split('T')[0];
+      if (isWorkingDay(currentDate)) {
+        if (workingDaysSkipped < 2) {
+          workingDaysSkipped++;
+        } else {
+          count++;
+        }
+      } else if (workingDaysSkipped >= 2) {
+        count++; // Include weekends after the first two working days are skipped
+      }
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    return count;
+};
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -30,11 +72,11 @@ const MSOPage = () => {
       return;
     }
 
-    let totalDays = Math.ceil((resolveDate - reportDate) / (1000 * 60 * 60 * 24));
+    let totalDays = calculateWorkingDays(reportDate, resolveDate);
     const dailyRate = 9.76;
-    totalDays = Math.min(totalDays, 60); // Cap at 60 days
+    totalDays = Math.min(totalDays, 60); // Cap at 60 working days
     const totalCompensation = totalDays * dailyRate;
-
+    
     setCalculationResult(
       `MSO Compensation Calculation\n\n` +
       `MSO Reference: ${msoReference}\n` +
@@ -122,6 +164,17 @@ const MSOPage = () => {
             </div>
           )}
         </div>
+        <div className="info-container">
+        <h2>Calculation Rules</h2>
+        <p>The MSO Compensation Calculator follows these rules:</p>
+        <ul>
+          <li>Compensation is provided for the entire period of the MSO at £9.76 per working day.</li>
+          <li>If the fault was reported on the same day the MSO started, compensation is calculated from the MSO start date to the MSO end date.</li>
+          <li>If the fault was reported after the MSO start date, compensation is calculated from the reported fault date to the MSO end date.</li>
+          <li>Only days after the first 2 working days are counted, working days exclude weekends and UK bank holidays.</li>
+          <li>Compensation is capped at a maximum of 60 working days.</li>
+        </ul>
+      </div>
       </main>
       <Footer />
     </div>
