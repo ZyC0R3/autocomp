@@ -13,7 +13,6 @@ const HomePage = () => {
 
       <main className="home-content">
         <h1>AutoComp Tools</h1>
-        <p>Choose a tool to get started</p>
         <div className="home-box">
           <h2>Fault Calculator</h2>
           <button
