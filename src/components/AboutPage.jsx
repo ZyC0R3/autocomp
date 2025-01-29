@@ -62,7 +62,9 @@ const AboutPage = () => {
       changes: [
         "Added report issue function to calculators.",
         "Added calculation rules to each calculator.",
-        "Fixed bugs and calculations steps."
+        "Fixed bugs and calculations steps.",
+        "Fixed various UI alignment issues.",
+        "Enhanced UI/UX for all tools."
       ]
     }
   ];
@@ -77,7 +79,7 @@ const AboutPage = () => {
           <h2>What is AutoComp Tools?</h2>
           <p>
             AutoComp Tools is a personal creation designed to simplify calculations for various use cases, 
-            including fault compensation and service orders. It is not affiliated with or endorsed by any 
+            including fault compensation, order Delays and MSO's. It is not affiliated with or endorsed by any 
             entity or company.
           </p>
 
