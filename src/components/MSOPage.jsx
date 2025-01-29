@@ -43,8 +43,26 @@ const MSOPage = () => {
       `Fault Reported Same Day: ${faultReportedSameDay ? "Yes" : "No"}\n` +
       (!faultReportedSameDay ? `Fault Report Date: ${faultReportDate}\nFault Resolved Date: ${faultResolvedDate}\n` : '') +
       `Total Days Covered: ${totalDays}\n` +
-      `Compensation: £${totalCompensation.toFixed(2)}`
+      `Compensation: ${totalCompensation.toFixed(2)}`
     );
+  };
+
+  // Handle reset button
+  const handleReset = () => {
+    setMsoReference('');
+    setMsoStartDate('');
+    setMsoEndDate('');
+    setFaultReportedSameDay('');
+    setFaultReportDate('');
+    setFaultResolvedDate('');
+    setCalculationResult('');
+  };
+
+   // Handle copy button
+   const handleCopy = () => {
+    if (compensationDetails) {
+      navigator.clipboard.writeText(compensationDetails);
+    }
   };
 
   return (
@@ -89,6 +107,12 @@ const MSOPage = () => {
             )}
             <div className="button-group">
               <button type="submit" className="submit-button">Calculate</button>
+              {calculationResult !== null && (
+                <button type="button" className="copy-button" onClick={handleCopy}>Copy</button> 
+              )}             
+              {calculationResult !== null && (
+                <button type="button" className="reset-button" onClick={handleReset}>Reset</button>
+              )}
             </div>
           </form>
           {calculationResult && (
