@@ -115,7 +115,9 @@ const FaultCalculator = () => {
       setCompensation(`0.00`);
       return;
     }
-    console.log(compensableDays);
+    console.log(`compensableDays = ${compensableDays}`);
+    console.log(`compensationStartDate = ${compensationStartDate}`);
+    console.log(`adjustedClearedDate = ${adjustedClearedDate}`);
     
   
     // Calculate compensation
