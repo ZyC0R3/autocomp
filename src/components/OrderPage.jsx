@@ -58,7 +58,7 @@ const OrderPage = () => {
           `Old Visit Date: ${oldVisitDate}\n` +
           `New Visit Date: ${newVisitDate}\n\n` +
           (visitMissed ? `Missed Visit Reason: ${visitReason}\n` : '') +
-          `Delayed caused by csutomer, No Compensation due.`
+          `Delayed caused by customer, No Compensation due.`
         );
         return;
       }
