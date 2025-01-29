@@ -256,11 +256,11 @@ const MSOPage = () => {
         <h2>Calculation Rules</h2>
         <p>The MSO Compensation Calculator follows these rules:</p>
         <ul>
-          <li>Compensation is provided for the entire period of the MSO at £9.76 per working day.</li>
-          <li>If the fault was reported on the same day the MSO started, compensation is calculated from the MSO start date to the MSO end date.</li>
-          <li>If the fault was reported after the MSO start date, compensation is calculated from the reported fault date to the MSO end date.</li>
-          <li>Only working days (Monday-Friday) are counted, excluding weekends and UK bank holidays.</li>
-          <li>Compensation is capped at a maximum of 60 working days.</li>
+          <p>Compensation is provided for the entire period of the MSO at £9.76 per working day.</p>
+          <p>If the fault was reported on the same day the MSO started, compensation is calculated from the MSO start date to the MSO end date.</p>
+          <p>If the fault was reported after the MSO start date, compensation is calculated from the reported fault date to the MSO end date.</p>
+          <p>Only working days (Monday-Friday) are counted, excluding weekends and UK bank holidays.</p>
+          <p>Compensation is capped at a maximum of 60 working days.</p>
         </ul>
       </div>
       </main>
