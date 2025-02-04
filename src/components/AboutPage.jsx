@@ -66,6 +66,14 @@ const AboutPage = () => {
         "Fixed various UI alignment issues.",
         "Enhanced UI/UX for all tools."
       ]
+    },
+    {
+      version: "0.1.9",
+      changes: [
+        "Bug fix to Fault Calculator UI/US",
+        "Initial support for Multi Faults",
+        "Initial support for In Home Visit Faults",
+      ]
     }
   ];
 

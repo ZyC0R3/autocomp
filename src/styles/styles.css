@@ -393,6 +393,9 @@ body.dark-mode .about-container td {
   margin-left: 0; /* Aligns checkbox to the left */
   width: 15px;
 }
+.form-group.settings-group {
+  margin-bottom: 0px;
+}
 
 /* Collapsible Header Styles */
 .collapsible-header {

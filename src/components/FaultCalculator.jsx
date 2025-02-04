@@ -9,9 +9,15 @@ const FaultCalculator = () => {
   const [faultSubtype, setFaultSubtype] = useState("");
   const [startDate, setStartDate] = useState("");
   const [clearedDate, setClearedDate] = useState("");
+  const [startDateSecond, setStartDateSecond] = useState("");
+  const [clearedDateSecond, setClearedDateSecond] = useState("");
   const [closedDate, setClosedDate] = useState("");
   const [calculationResult, setCalculationResult] = useState(null);
   const [bankHolidays, setBankHolidays] = useState([]);
+  const [qubeFault, setQubeFault] = useState(false);
+  const [qubeAppointmentDate, setQubeAppointmentDate] = useState("");
+  const [qubeToSupplierDate, setQubeToSupplierDate] = useState("");
+  const [multiFault, setMultiFault] = useState(false);
 
   // Fetch UK bank holidays dynamically
   useEffect(() => {
@@ -161,12 +167,10 @@ const FaultCalculator = () => {
           )}.\n\n` +
           `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}`
       );
-      setCompensation((compensableDaysCap * dailyRate).toFixed(2));
       // console.log(`FAULT BREAKPOINT 8: compensation capped at 60 days`);
       return;
     }
     // Set the compensation and calculation result
-    setCompensation(totalCompensation);
     setCalculationResult(
       `Fault - ${faultSubtype}\n\n` +
         `Fault Raised: ${formatDate(faultStart)}\n` +
@@ -228,9 +232,15 @@ const FaultCalculator = () => {
     setFaultSubtype("");
     setStartDate("");
     setClearedDate("");
+    setStartDateSecond("");
+    setClearedDateSecond("");
     setClosedDate("");
-    setCompensation(null);
-    setCalculationResult("");
+    setCalculationResult(null);
+    setQubeFault("");
+    setQubeAppointmentDate("");
+    setQubeToSupplierDate("");
+    setMultiFault("");
+
   };
 
   // Handle copy button
@@ -279,8 +289,34 @@ const FaultCalculator = () => {
       <main className="content">
         <h1>Fault Compensation Calculator</h1>
         <h3>Calculate compensation for Broadband and Landline faults</h3>
+
+        <div className="calculator-container" style={{ paddingTop: "20px" }}>
+        <p>These features are under development and are not use factored in to calculations</p>
+          <div className="form-group checkbox-group settings-group">
+            <input
+              type="checkbox"
+              checked={qubeFault}
+              onChange={() => setQubeFault(!qubeFault)} // Toggle faultReportedSameDay state
+            />
+            <label>
+              Check box if fault was escalated to OR from a in Home Visit.
+            </label>
+          </div>
+          <div className="form-group checkbox-group settings-group">
+            <input
+              type="checkbox"
+              checked={multiFault}
+              onChange={() => setMultiFault(!multiFault)} // Toggle faultReportedSameDay state
+            />
+            <label>
+              Check box if there was more than one fault opened for same reason.
+            </label>
+          </div>
+        </div>
+
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <form onSubmit={handleSubmit}>
+          <div className="form-row">
             <div className="form-group">
               <label>Fault Type:*</label>
               <select
@@ -312,25 +348,63 @@ const FaultCalculator = () => {
                 </select>
               </div>
             )}
-
+            </div>
             <div className="form-group">
-              <label>Fault Start Date:*</label>
+            <label>{multiFault ? "Initial Fault Start Date:*" : "Fault Start Date:*"}</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)} // Set the start date
               />
             </div>
-
+            {qubeFault && (
+              <div className="form-row">
+                <div className="form-group" style={{ width: "48%" }}>
+                  <label>In Home Appointment Date:*</label>
+                  <input
+                    type="date"
+                    value={qubeAppointmentDate}
+                    onChange={(e) => setQubeAppointmentDate(e.target.value)} // Call setQubeAppointmentDate function
+                  />
+                </div>
+                <div className="form-group" style={{ width: "48%" }}>
+                  <label>Date raised to supplier:*</label>
+                  <input
+                    type="date"
+                    value={qubeToSupplierDate}
+                    onChange={(e) => setQubeToSupplierDate(e.target.value)} // Call setQubeToSupplierDate function
+                  />
+                </div>
+              </div>
+            )}
             <div className="form-group">
-              <label>Fault Cleared Date:*</label>
+            <label>{multiFault ? "Initial Fault Cleared Date:*" : "Fault Cleared Date:*"}</label>
               <input
                 type="date"
                 value={clearedDate}
                 onChange={(e) => setClearedDate(e.target.value)} // Set the cleared date
               />
             </div>
-
+            {multiFault && (
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Second Fault Start Date:*</label>
+                  <input
+                    type="date"
+                    value={startDateSecond}
+                    onChange={(e) => setStartDateSecond(e.target.value)} // Set the start date
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Second Fault Cleared Date:*</label>
+                  <input
+                    type="date"
+                    value={clearedDateSecond}
+                    onChange={(e) => setClearedDateSecond(e.target.value)} // Set the cleared date
+                  />
+                </div>
+              </div>
+            )}
             <div className="form-group">
               <label>Fault Closed Date: (Optional)</label>
               <input
@@ -407,8 +481,18 @@ const FaultCalculator = () => {
                 counted.
               </p>
               <p>
+                If a fault is escalated from a in Home Visit to OR then then
+                automatic compensation starts from xxx Date
+              </p>
+              <p>
                 Compensation is calculated from the end of the 48-hour exclusion
                 period until the day before the fault is cleared.
+              </p>
+              <p>
+                If Multiple faults are opened for the same reason, and the time
+                between the last fault being cleared and the next fault being
+                opened is less than 48 hours then this is treated as a
+                continuation of the original fault.
               </p>
               <p>
                 If the fault was not cleared within 60 days, compensation is
