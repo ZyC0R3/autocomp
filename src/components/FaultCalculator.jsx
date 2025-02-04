@@ -10,8 +10,7 @@ const FaultCalculator = () => {
   const [startDate, setStartDate] = useState("");
   const [clearedDate, setClearedDate] = useState("");
   const [closedDate, setClosedDate] = useState("");
-  const [compensation, setCompensation] = useState(null);
-  const [calculationResult, setCalculationResult] = useState("");
+  const [calculationResult, setCalculationResult] = useState(null);
   const [bankHolidays, setBankHolidays] = useState([]);
 
   // Fetch UK bank holidays dynamically
@@ -348,7 +347,7 @@ const FaultCalculator = () => {
               <button type="submit" className="submit-button">
                 Calculate Compensation
               </button>
-              {compensation !== null && (
+              {calculationResult !== null && (
                 <button
                   type="button"
                   className="copy-button"
@@ -357,7 +356,7 @@ const FaultCalculator = () => {
                   Copy
                 </button>
               )}
-              {compensation !== null && (
+              {calculationResult !== null && (
                 <button
                   type="button"
                   className="reset-button"
@@ -366,7 +365,7 @@ const FaultCalculator = () => {
                   Reset
                 </button>
               )}
-              {compensation !== null && (
+              {calculationResult !== null && (
                 <button
                   type="button"
                   className="report-button"
