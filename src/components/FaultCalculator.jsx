@@ -476,8 +476,7 @@ const FaultCalculator = () => {
 
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <p>
-            These features are under development and are not use factored in to
-            calculations
+            These features are under development, Please report any issues.
           </p>
           <div className="form-group checkbox-group settings-group">
             <input
