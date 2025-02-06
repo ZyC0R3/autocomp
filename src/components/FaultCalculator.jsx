@@ -248,7 +248,7 @@ const FaultCalculator = () => {
           `\nNo automatic compensation due after accounting for the first 2 working days.\n` +
           `The cleared date is not eligible for automatic compensation.` +
           `${
-            multiFault
+            !multiFaultValid
               ? `\n\nSecond Fault Raised: ${formatDate(
                   secondFaultStart
                 )}\nSecond Fault Cleared: ${formatDate(
