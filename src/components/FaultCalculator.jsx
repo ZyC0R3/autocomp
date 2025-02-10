@@ -178,18 +178,25 @@ const FaultCalculator = () => {
     }
     let adjustedClearedDate;
     let daysBetween;
-    let multiFaultValid;
+    let multiFaultValid = false;
+    let multiFaultNotValid = false;
     const daysBetweenFaults = calculateDays(faultCleared, secondFaultStart);
     if (daysBetweenFaults <= 2) {
       adjustedClearedDate = new Date(secondFaultCleared);
       daysBetween = calculateDays(faultStart, secondFaultCleared);
-      multiFaultValid = true;
-      // console.log(`Less than 3 & adjustedClearedDate = ${adjustedClearedDate}`);
+      if (multiFault === true)
+        {
+         multiFaultValid = true; 
+        }
+       console.log(`${multiFault}`);
     } else {
       adjustedClearedDate = new Date(faultCleared);
       daysBetween = calculateDays(faultStart, faultCleared);
-      multiFaultValid = false;
-      // console.log(`More than 2 & adjustedClearedDate = ${adjustedClearedDate}`);
+      if (multiFault === true)
+        {
+          multiFaultNotValid = true;
+        }
+        console.log(`${multiFault}`);
     }
 
     // If the fault is cleared in less than 3 days
@@ -220,7 +227,7 @@ const FaultCalculator = () => {
     // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `1Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
               ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -248,7 +255,7 @@ const FaultCalculator = () => {
           `\nNo automatic compensation due after accounting for the first 2 working days.\n` +
           `The cleared date is not eligible for automatic compensation.` +
           `${
-            !multiFaultValid
+            multiFaultNotValid
               ? `\n\nSecond Fault Raised: ${formatDate(
                   secondFaultStart
                 )}\nSecond Fault Cleared: ${formatDate(
@@ -257,6 +264,7 @@ const FaultCalculator = () => {
               : ""
           }`
       );
+      console.log (multiFaultValid)
       // console.log(`FAULT BREAKPOINT 7: no compensable days after 2 working days`);
       return;
     }
@@ -269,7 +277,7 @@ const FaultCalculator = () => {
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `2Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
               ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -309,7 +317,7 @@ const FaultCalculator = () => {
             2
           )}` +
           `${
-            !multiFaultValid
+            multiFaultNotValid
               ? `\n\nSecond Fault Raised: ${formatDate(
                   secondFaultStart
                 )}\nSecond Fault Cleared: ${formatDate(
@@ -324,7 +332,7 @@ const FaultCalculator = () => {
     }
     // Set the compensation and calculation result
     setCalculationResult(
-      `Fault - ${faultSubtype}\n\n` +
+      `3Fault - ${faultSubtype}\n\n` +
         `${
           multiFault
             ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -358,7 +366,7 @@ const FaultCalculator = () => {
         )} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
         `Credit to be applied: ${totalCompensation.toFixed(2)}` +
         `${
-          !multiFaultValid
+          multiFaultNotValid
             ? `\n\nSecond Fault Raised: ${formatDate(
                 secondFaultStart
               )}\nSecond Fault Cleared: ${formatDate(
@@ -425,6 +433,8 @@ const FaultCalculator = () => {
     setQubeAppointmentDate("");
     setQubeToSupplierDate("");
     setMultiFault("");
+    multiFaultNotValid = false
+    multiFaultValid = false
   };
 
   // Handle copy button
