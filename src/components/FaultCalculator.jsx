@@ -227,7 +227,7 @@ const FaultCalculator = () => {
     // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
       setCalculationResult(
-        `1Fault - ${faultSubtype}\n\n` +
+        `Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
               ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -277,7 +277,7 @@ const FaultCalculator = () => {
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
       setCalculationResult(
-        `2Fault - ${faultSubtype}\n\n` +
+        `Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
               ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -332,7 +332,7 @@ const FaultCalculator = () => {
     }
     // Set the compensation and calculation result
     setCalculationResult(
-      `3Fault - ${faultSubtype}\n\n` +
+      `Fault - ${faultSubtype}\n\n` +
         `${
           multiFault
             ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
