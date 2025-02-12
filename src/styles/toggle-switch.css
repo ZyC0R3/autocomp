@@ -1,0 +1,55 @@
+/* Style the toggle switch container */
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Base styling for the toggle switch */
+input.year-toggle[type="checkbox"] {
+  position: relative;
+  width: 50px;
+  height: 27px;
+  appearance: none;
+  background-color: #ccc;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+/* The circular part of the toggle switch */
+input.year-toggle[type="checkbox"]:before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 1px;
+  width: 21px;
+  height: 21px;
+  background-color: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+/* When the checkbox is checked (i.e. toggled to the right) */
+input.year-toggle[type="checkbox"]:checked {
+  background-color: #4caf50; /* Green color for the checked state */
+}
+
+/* Move the circle to the right when checked */
+input.year-toggle[type="checkbox"]:checked:before {
+  transform: translateX(25px);
+}
+
+/* Optional: Add labels for 2024 and 2025 */
+input.year-toggle[type="checkbox"]:checked + label::after {
+  content: "2025";
+}
+
+input.year-toggle[type="checkbox"]:not(:checked) + label::after {
+  content: "2024";
+}
+
+.form-group label::after {
+  margin-left: 10px;
+  font-size: 14px;
+}
