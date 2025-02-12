@@ -594,18 +594,15 @@ const FaultCalculator = () => {
 
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <form onSubmit={handleSubmit}>
-            <p>
-              The rate is determined by the fault's start date. If the fault was
-              raised before April 1, 2025, the old rate applies. If raised on or
-              after April 1, 2025, the new rate applies.
-            </p>
             <div className="form-row">
-              <div className="form-group-top ">
+              <div className="form-group">
                 <label>Autocomp Values: </label>
                 <labelRow>£{dailyRate} Fault Rate Per Day</labelRow>
                 <labelRow>£{visitMissedRate} Missed Appointment</labelRow>
               </div>
-              <div className="form-group-top">
+            </div>
+            <div className="form-row">
+              <div className="form-group">
                 <label>Fault Type:*</label>
                 <select
                   value={serviceType}
@@ -621,7 +618,7 @@ const FaultCalculator = () => {
               </div>
 
               {serviceType && (
-                <div className="form-group-top">
+                <div className="form-group">
                   <label>Fault Subtype:*</label>
                   <select
                     value={faultSubtype}
