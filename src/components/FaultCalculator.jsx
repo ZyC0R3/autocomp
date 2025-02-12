@@ -23,8 +23,20 @@ const FaultCalculator = () => {
   const [visitDate, setVisitDate] = useState("");
   const [visitMissedRate, setVisitMissedRate] = useState(30.49);
   const [dailyRate, setDailyRate] = useState(9.76);
-  //const [selectedYear, setSelectedYear] = useState("2024"); // Default to 2024
   const cutoffDate = "2025-04-01";
+  const initialFaultStart = new Date(startDate);
+  const faultCleared = new Date(clearedDate);
+  const faultClosed = new Date(closedDate);
+  const qubeAppDate = new Date(qubeAppointmentDate);
+  const qubeEscDate = new Date(qubeToSupplierDate);
+  const secondFaultStart = new Date(startDateSecond);
+  const secondFaultCleared = new Date(clearedDateSecond);
+  let faultStart;
+  let adjustedClearedDate;
+  let daysBetween;
+  let multiFaultValid = false;
+  let visitMissedValid = false;
+  let multiFaultNotValid = false;
 
   // Fetch UK bank holidays dynamically
   useEffect(() => {
@@ -45,10 +57,15 @@ const FaultCalculator = () => {
   }, []);
 
   useEffect(() => {
-    // Only trigger re-submit if dailyRate changes (we assume you only want this logic when dailyRate changes)
-    handleSubmit(new Event("submit"));
-  }, [dailyRate]);
-
+    const dateToUse = qubeFault ? qubeToSupplierDate : startDate;
+    
+    if (dateToUse) {
+      const isBeforeCutoff = dateToUse < cutoffDate;
+      setDailyRate(isBeforeCutoff ? 9.76 : 10.01);
+      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.26);
+    }
+  }, [startDate, qubeFault, qubeToSupplierDate]);
+  
   // Define fault subtypes for each service
   const faultSubtypes = {
     Broadband: [
@@ -80,21 +97,8 @@ const FaultCalculator = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    console.log("Before Change", dailyRate);
-    console.log(startDate);
-    if (startDate) {
-       if (startDate < cutoffDate) {
-      //setSelectedYear("2024");
-      setDailyRate(9.76); // Set old rate for 2024
-      setVisitMissedRate(30.49);
-      console.log("Changed too", dailyRate);
-    } else {
-      //setSelectedYear("2025");
-      setDailyRate(10.01); // Set new rate for 2025
-      setVisitMissedRate(31.26);
-      console.log("Changed too", dailyRate);
-    }
-  }
+    //console.log("Before Change", dailyRate);
+    //console.log(startDate);
 
     if (!serviceType || !faultSubtype || !startDate || !clearedDate) {
       console.log(`NOD01`);
@@ -114,21 +118,7 @@ const FaultCalculator = () => {
         // console.log(`FAULT BREAKPOINT 1-2: missing data`);
         return;
       }
-    }
-
-    // Parse dates
-    let faultStart;
-    let adjustedClearedDate;
-    let daysBetween;
-    let multiFaultValid = false;
-    let multiFaultNotValid = false;
-    const initialFaultStart = new Date(startDate);
-    const faultCleared = new Date(clearedDate);
-    const faultClosed = new Date(closedDate);
-    const qubeAppDate = new Date(qubeAppointmentDate);
-    const qubeEscDate = new Date(qubeToSupplierDate);
-    const secondFaultStart = new Date(startDateSecond);
-    const secondFaultCleared = new Date(clearedDateSecond);
+    } 
 
     if (qubeToSupplierDate) {
       faultStart = new Date(qubeToSupplierDate);
