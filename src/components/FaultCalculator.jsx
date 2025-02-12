@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import "../styles/styles.css";
-import "../styles/toggle-switch.css";
 import MenuBar from "./MenuBar.jsx";
 import Footer from "./Footer";
 
@@ -77,19 +76,13 @@ const FaultCalculator = () => {
     setClearedDateSecond("");
   }
 
-  /*const handleYearToggle = () => {
-    const newYear = selectedYear === "2024" ? "2025" : "2024";
-    setSelectedYear(newYear);
-    setDailyRate(newYear === "2024" ? 9.76 : 10.01); // Set dailyRate based on the year
-  };
-  */
-
   // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
     console.log("Before Change", dailyRate);
-    if (startDate < cutoffDate) {
+    console.log(startDate);
+    if (startDate != "" && startDate < cutoffDate) {
       //setSelectedYear("2024");
       setDailyRate(9.76); // Set old rate for 2024
       setVisitMissedRate(30.49);
@@ -561,23 +554,6 @@ const FaultCalculator = () => {
   const [rulesExpanded, setRulesExpanded] = useState(false);
 
   // Return the JSX for the FaultCalculator component
-
-  /*
-  <div className="form-group">
-    <label>Select Year: </label>
-    <label>
-      2024
-      <input
-        type="checkbox"
-        className="year-toggle"
-        checked={selectedYear === '2025'}
-        onChange={handleYearToggle}
-      />
-      2025
-    </label>
-  </div>
-  */
-
   return (
     <div className="app-container">
       <MenuBar currentPage="fault" />
@@ -624,12 +600,12 @@ const FaultCalculator = () => {
               after April 1, 2025, the new rate applies.
             </p>
             <div className="form-row">
-              <div className="form-group ">
+              <div className="form-group-top ">
                 <label>Autocomp Values: </label>
                 <labelRow>£{dailyRate} Fault Rate Per Day</labelRow>
                 <labelRow>£{visitMissedRate} Missed Appointment</labelRow>
               </div>
-              <div className="form-group">
+              <div className="form-group-top">
                 <label>Fault Type:*</label>
                 <select
                   value={serviceType}
@@ -645,7 +621,7 @@ const FaultCalculator = () => {
               </div>
 
               {serviceType && (
-                <div className="form-group">
+                <div className="form-group-top">
                   <label>Fault Subtype:*</label>
                   <select
                     value={faultSubtype}

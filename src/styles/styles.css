@@ -147,6 +147,11 @@ body.dark-mode .calculator-container {
   text-align: left;
 }
 
+.form-group-top {
+  margin-bottom: 15px;
+  text-align: left;
+}
+
 label {
   display: block;
   margin-bottom: 5px;
@@ -384,8 +389,12 @@ body.dark-mode .about-container td {
   gap: 10px;
 }
 
-.form-row .form-group {
+.form-row .form-group-top{
   width: 32%; /* Ensure fields sit side by side */
+}
+
+.form-row .form-group {
+  width: 50%; /* Ensure fields sit side by side */
 }
 
 .form-group.checkbox-group {
