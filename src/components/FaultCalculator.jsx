@@ -88,6 +88,10 @@ const FaultCalculator = () => {
 
     // Parse dates
     let faultStart;
+    let adjustedClearedDate;
+    let daysBetween;
+    let multiFaultValid = false;
+    let multiFaultNotValid = false;
     const initialFaultStart = new Date(startDate);
     const faultCleared = new Date(clearedDate);
     const faultClosed = new Date(closedDate);
@@ -104,6 +108,7 @@ const FaultCalculator = () => {
 
     // Validate if fault start date is before fault cleared date
     if (faultCleared < faultStart) {
+      console.log(`ERR01`);
       setCalculationResult(
         `Fault Cleared Date cannot be before Fault Start Date`
       );
@@ -112,6 +117,7 @@ const FaultCalculator = () => {
     }
 
     if (secondFaultStart < initialFaultStart) {
+      console.log(`ERR02`);
       setCalculationResult(`Please Check Fault Dates, Somthing is wrong`);
       // console.log(`FAULT BREAKPOINT 2: cleared date before start date`);
       return;
@@ -119,6 +125,7 @@ const FaultCalculator = () => {
 
     // Validate if fault cleared date is before fault closed date
     if (faultClosed < faultCleared) {
+      console.log(`ERR03`);
       setCalculationResult(
         `Fault Closed Date cannot be before Fault Cleared Date`
       );
@@ -127,6 +134,7 @@ const FaultCalculator = () => {
     }
 
     if (qubeAppDate < initialFaultStart) {
+      console.log(`ERR04`);
       setCalculationResult(
         `In-Home visit cannot be before the Fault Start Date`
       );
@@ -135,6 +143,7 @@ const FaultCalculator = () => {
     }
 
     if (qubeEscDate < initialFaultStart) {
+      console.log(`ERR05`);
       setCalculationResult(
         `Date raised to supplier cannot be before the Fault Start Date`
       );
@@ -143,6 +152,7 @@ const FaultCalculator = () => {
     }
 
     if (secondFaultCleared < secondFaultStart) {
+      console.log(`ERR06`);
       setCalculationResult(
         `The Second Fault cleared date cannot be before the Second Fault Start Date`
       );
@@ -156,6 +166,7 @@ const FaultCalculator = () => {
       faultSubtype !== "No Sync" &&
       faultSubtype !== "No Dial Tone"
     ) {
+      console.log(`RES01`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `No automatic compensation due for the selected fault subtype.\n` +
@@ -165,51 +176,25 @@ const FaultCalculator = () => {
       return;
     }
 
-    // If the start date and cleared date are the same day
-    if (faultStart.getTime() === faultCleared.getTime()) {
-      setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
-          `Fault Raised: ${formatDate(initialFaultStart)}\n` +
-          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
-          `No automatic compensation due as the fault was resolved on the same day it was raised.`
-      );
-      // console.log(`FAULT BREAKPOINT 5: same day fault`);
-      return;
-    }
-    let adjustedClearedDate;
-    let daysBetween;
-    let multiFaultValid = false;
-    let multiFaultNotValid = false;
     const daysBetweenFaults = calculateDays(faultCleared, secondFaultStart);
     if (daysBetweenFaults <= 2) {
       adjustedClearedDate = new Date(secondFaultCleared);
       daysBetween = calculateDays(faultStart, secondFaultCleared);
-      if (multiFault === true)
-        {
-         multiFaultValid = true; 
-        }
-       console.log(`${multiFault}`);
+      if (multiFault === true) {
+        multiFaultValid = true;
+      }
+      //console.log(`${multiFault}`);
     } else {
       adjustedClearedDate = new Date(faultCleared);
       daysBetween = calculateDays(faultStart, faultCleared);
-      if (multiFault === true)
-        {
-          multiFaultNotValid = true;
-        }
-        console.log(`${multiFault}`);
+      if (multiFault === true) {
+        multiFaultNotValid = true;
+      }
+      //console.log(`${multiFault}`);
     }
 
-    // If the fault is cleared in less than 3 days
-    if (daysBetween <= 2) {
-      setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
-          `Fault Raised: ${formatDate(initialFaultStart)}\n` +
-          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
-          `No automatic compensation due as resolved in first 2 working days.`
-      );
-      // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
-      return;
-    }
+    // If the start date and cleared date are the same day
+    //console.log(multiFaultNotValid);
 
     // Adjust for the first 2 working days
     const compensationStartDate = calculateCompensationStartDate(faultStart);
@@ -224,8 +209,59 @@ const FaultCalculator = () => {
       adjustedClearedDate
     );
 
+    if (
+      faultStart.getTime() === faultCleared.getTime() &&
+      qubeFault &&
+      compensableDays <= 2
+    ) {
+      console.log(`RES02`);
+      setCalculationResult(
+        `Fault - ${faultSubtype}\n\n` +
+          `Fault Raised: ${formatDate(initialFaultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
+          `No automatic compensation due as the in-home visit was resolved the same day it was passed to the supplier.` +
+          `${
+            multiFaultNotValid
+              ? `\n\nSecond Fault Raised: ${formatDate(
+                  secondFaultStart
+                )}\nSecond Fault Cleared: ${formatDate(
+                  secondFaultCleared
+                )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
+              : ""
+          }`
+      );
+      // console.log(`FAULT BREAKPOINT 5: same day fault`);
+      return;
+    }
+
+    if (
+      faultStart.getTime() === faultCleared.getTime() &&
+      !qubeFault &&
+      !compensableDays <= 2
+    ) {
+      console.log(`RES03`);
+      setCalculationResult(
+        `Fault - ${faultSubtype}\n\n` +
+          `Fault Raised: ${formatDate(initialFaultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
+          `No automatic compensation due as the fault was resolved on the same day it was raised.` +
+          `${
+            multiFaultNotValid
+              ? `\n\nSecond Fault Raised: ${formatDate(
+                  secondFaultStart
+                )}\nSecond Fault Cleared: ${formatDate(
+                  secondFaultCleared
+                )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
+              : ""
+          }`
+      );
+      // console.log(`FAULT BREAKPOINT 5: same day fault`);
+      return;
+    }
+
     // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
+      console.log(`RES04`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `${
@@ -264,8 +300,21 @@ const FaultCalculator = () => {
               : ""
           }`
       );
-      console.log (multiFaultValid)
+      // console.log(multiFaultValid);
       // console.log(`FAULT BREAKPOINT 7: no compensable days after 2 working days`);
+      return;
+    }
+
+    // If the fault is cleared in less than 3 days
+    if (daysBetween <= 2) {
+      console.log(`RES05`);
+      setCalculationResult(
+        `Fault - ${faultSubtype}\n\n` +
+          `Fault Raised: ${formatDate(initialFaultStart)}\n` +
+          `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
+          `No automatic compensation due as resolved in first 2 working days.`
+      );
+      // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
       return;
     }
 
@@ -276,6 +325,7 @@ const FaultCalculator = () => {
     // If the fault is not cleared within 60 days, cap the compensation at 60 days
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
+      console.log(`RES06`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
           `${
@@ -331,6 +381,7 @@ const FaultCalculator = () => {
       return;
     }
     // Set the compensation and calculation result
+    console.log(`RES07`);
     setCalculationResult(
       `Fault - ${faultSubtype}\n\n` +
         `${
@@ -433,8 +484,8 @@ const FaultCalculator = () => {
     setQubeAppointmentDate("");
     setQubeToSupplierDate("");
     setMultiFault("");
-    multiFaultNotValid = false
-    multiFaultValid = false
+    multiFaultNotValid = false;
+    multiFaultValid = false;
   };
 
   // Handle copy button
@@ -485,9 +536,7 @@ const FaultCalculator = () => {
         <h3>Calculate compensation for Broadband and Landline faults</h3>
 
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
-          <p>
-            These features are under development, Please report any issues.
-          </p>
+          <p>These features are under development, Please report any issues.</p>
           <div className="form-group checkbox-group settings-group">
             <input
               type="checkbox"
