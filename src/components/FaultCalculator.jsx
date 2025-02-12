@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "../styles/styles.css";
+import "../styles/toggle-switch.css";
 import MenuBar from "./MenuBar.jsx";
 import Footer from "./Footer";
 
@@ -18,6 +19,13 @@ const FaultCalculator = () => {
   const [qubeAppointmentDate, setQubeAppointmentDate] = useState("");
   const [qubeToSupplierDate, setQubeToSupplierDate] = useState("");
   const [multiFault, setMultiFault] = useState(false);
+  const [visitMissed, setVisitMissed] = useState(false);
+  const [visitReason, setVisitReason] = useState("");
+  const [visitDate, setVisitDate] = useState("");
+  const [visitMissedRate, setVisitMissedRate] = useState(30.49);
+  const [dailyRate, setDailyRate] = useState(9.76);
+  //const [selectedYear, setSelectedYear] = useState("2024"); // Default to 2024
+  const cutoffDate = "2025-04-01";
 
   // Fetch UK bank holidays dynamically
   useEffect(() => {
@@ -36,6 +44,11 @@ const FaultCalculator = () => {
     // Call the fetchBankHolidays function
     fetchBankHolidays();
   }, []);
+
+  useEffect(() => {
+    // Only trigger re-submit if dailyRate changes (we assume you only want this logic when dailyRate changes)
+    handleSubmit(new Event("submit"));
+  }, [dailyRate]);
 
   // Define fault subtypes for each service
   const faultSubtypes = {
@@ -64,11 +77,32 @@ const FaultCalculator = () => {
     setClearedDateSecond("");
   }
 
+  /*const handleYearToggle = () => {
+    const newYear = selectedYear === "2024" ? "2025" : "2024";
+    setSelectedYear(newYear);
+    setDailyRate(newYear === "2024" ? 9.76 : 10.01); // Set dailyRate based on the year
+  };
+  */
+
   // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    console.log("Before Change", dailyRate);
+    if (startDate < cutoffDate) {
+      //setSelectedYear("2024");
+      setDailyRate(9.76); // Set old rate for 2024
+      setVisitMissedRate(30.49);
+      console.log("Changed too", dailyRate);
+    } else {
+      //setSelectedYear("2025");
+      setDailyRate(10.01); // Set new rate for 2025
+      setVisitMissedRate(31.26);
+      console.log("Changed too", dailyRate);
+    }
+
     if (!serviceType || !faultSubtype || !startDate || !clearedDate) {
+      console.log(`NOD01`);
       setCalculationResult(
         `I can not work out compensation without all the required information.`
       );
@@ -78,6 +112,7 @@ const FaultCalculator = () => {
 
     if (qubeFault) {
       if (!qubeAppointmentDate || !qubeToSupplierDate) {
+        console.log(`NOD02`);
         setCalculationResult(
           `I can not work out compensation without all the required information.`
         );
@@ -317,9 +352,8 @@ const FaultCalculator = () => {
       // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
       return;
     }
+    // Calculate compensation lololo
 
-    // Calculate compensation
-    const dailyRate = 9.76;
     const totalCompensation = compensableDays * dailyRate;
 
     // If the fault is not cleared within 60 days, cap the compensation at 60 days
@@ -527,6 +561,23 @@ const FaultCalculator = () => {
   const [rulesExpanded, setRulesExpanded] = useState(false);
 
   // Return the JSX for the FaultCalculator component
+
+  /*
+  <div className="form-group">
+    <label>Select Year: </label>
+    <label>
+      2024
+      <input
+        type="checkbox"
+        className="year-toggle"
+        checked={selectedYear === '2025'}
+        onChange={handleYearToggle}
+      />
+      2025
+    </label>
+  </div>
+  */
+
   return (
     <div className="app-container">
       <MenuBar currentPage="fault" />
@@ -534,9 +585,7 @@ const FaultCalculator = () => {
       <main className="content">
         <h1>Fault Compensation Calculator</h1>
         <h3>Calculate compensation for Broadband and Landline faults</h3>
-
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
-          <p>These features are under development, Please report any issues.</p>
           <div className="form-group checkbox-group settings-group">
             <input
               type="checkbox"
@@ -557,11 +606,29 @@ const FaultCalculator = () => {
               Check box if there was more than one fault opened for same reason.
             </label>
           </div>
+          <div className="form-group checkbox-group settings-group">
+            <input
+              type="checkbox"
+              checked={visitMissed}
+              onChange={() => setVisitMissed(!visitMissed)} // Toggle missedVisit state
+            />
+            <label> Check box if there was a missed engineer visit.</label>
+          </div>
         </div>
 
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <form onSubmit={handleSubmit}>
+            <p>
+              The rate is determined by the fault's start date. If the fault was
+              raised before April 1, 2025, the old rate applies. If raised on or
+              after April 1, 2025, the new rate applies.
+            </p>
             <div className="form-row">
+              <div className="form-group ">
+                <label>Autocomp Values: </label>
+                <labelRow>£{dailyRate} Fault Rate Per Day</labelRow>
+                <labelRow>£{visitMissedRate} Missed Appointment</labelRow>
+              </div>
               <div className="form-group">
                 <label>Fault Type:*</label>
                 <select
@@ -657,6 +724,42 @@ const FaultCalculator = () => {
                   />
                 </div>
               </div>
+            )}
+            {visitMissed && (
+              <>
+                <div className="form-row">
+                  <div className="form-group" style={{ width: "48%" }}>
+                    <label>Original Date:</label>
+                    <input
+                      type="date"
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)} // Update oldVisitDate state
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Reason for Missed Visit:</label>
+                    <select
+                      value={visitReason}
+                      onChange={(e) => setVisitReason(e.target.value)} // Update visitReason state
+                    >
+                      <option value="">-- Select Reason --</option>
+                      <option value="Appointment not confirmed">
+                        Appointment not confirmed
+                      </option>
+                      <option value="Appointment timed-out">
+                        Appointment timed-out
+                      </option>
+                      <option value="OR Missed">OR Missed</option>
+                      <option value="Customer Unavailable">
+                        Customer Unavailable
+                      </option>
+                      <option value="Customer Changed Date">
+                        Customer Changed Date
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </>
             )}
             <div className="form-group">
               <label>Fault Closed Date: (Optional)</label>
