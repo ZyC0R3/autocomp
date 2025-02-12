@@ -82,7 +82,8 @@ const FaultCalculator = () => {
 
     console.log("Before Change", dailyRate);
     console.log(startDate);
-    if (startDate != "" && startDate < cutoffDate) {
+    if (startDate) {
+       if (startDate < cutoffDate) {
       //setSelectedYear("2024");
       setDailyRate(9.76); // Set old rate for 2024
       setVisitMissedRate(30.49);
@@ -93,6 +94,7 @@ const FaultCalculator = () => {
       setVisitMissedRate(31.26);
       console.log("Changed too", dailyRate);
     }
+  }
 
     if (!serviceType || !faultSubtype || !startDate || !clearedDate) {
       console.log(`NOD01`);
@@ -189,11 +191,7 @@ const FaultCalculator = () => {
     }
 
     // If fault type is not "No Connection"
-    if (
-      faultSubtype !== "No Connection" &&
-      faultSubtype !== "No Sync" &&
-      faultSubtype !== "No Dial Tone"
-    ) {
+    if (faultSubtype !== "No Connection" && faultSubtype !== "No Sync" && faultSubtype !== "No Dial Tone") {
       console.log(`RES01`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -221,9 +219,6 @@ const FaultCalculator = () => {
       //console.log(`${multiFault}`);
     }
 
-    // If the start date and cleared date are the same day
-    //console.log(multiFaultNotValid);
-
     // Adjust for the first 2 working days
     const compensationStartDate = calculateCompensationStartDate(faultStart);
     let compensationStartDateView = new Date(compensationStartDate);
@@ -237,11 +232,7 @@ const FaultCalculator = () => {
       adjustedClearedDate
     );
 
-    if (
-      faultStart.getTime() === faultCleared.getTime() &&
-      qubeFault &&
-      compensableDays <= 2
-    ) {
+    if (faultStart.getTime() === faultCleared.getTime() && qubeFault && compensableDays <= 2) {
       console.log(`RES02`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -262,11 +253,7 @@ const FaultCalculator = () => {
       return;
     }
 
-    if (
-      faultStart.getTime() === faultCleared.getTime() &&
-      !qubeFault &&
-      !compensableDays <= 2
-    ) {
+    if (faultStart.getTime() === faultCleared.getTime() && !qubeFault && !compensableDays <= 2) {
       console.log(`RES03`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -597,8 +584,8 @@ const FaultCalculator = () => {
             <div className="form-row">
               <div className="form-group">
                 <label>Autocomp Values: </label>
-                <labelRow>£{dailyRate} Fault Rate Per Day</labelRow>
-                <labelRow>£{visitMissedRate} Missed Appointment</labelRow>
+                <label>£{dailyRate} Fault Rate Per Day</label>
+                <label>£{visitMissedRate} Missed Appointment</label>
               </div>
             </div>
             <div className="form-row">
