@@ -31,11 +31,13 @@ const FaultCalculator = () => {
   const qubeEscDate = new Date(qubeToSupplierDate);
   const secondFaultStart = new Date(startDateSecond);
   const secondFaultCleared = new Date(clearedDateSecond);
+  const missedVistDate = new Date(visitDate);
   let faultStart;
   let adjustedClearedDate;
   let daysBetween;
   let multiFaultValid = false;
   let visitMissedValid = false;
+  let visitMissedNotValid = false;
   let multiFaultNotValid = false;
 
   // Fetch UK bank holidays dynamically
@@ -180,6 +182,15 @@ const FaultCalculator = () => {
       return;
     }
 
+    if (visitMissed) {
+      if (visitReason === "OR Missed") {
+        visitMissedValid = true
+      }
+      else{
+        visitMissedNotValid = true
+      }
+    }
+
     // If fault type is not "No Connection"
     if (faultSubtype !== "No Connection" && faultSubtype !== "No Sync" && faultSubtype !== "No Dial Tone") {
       console.log(`RES01`);
@@ -264,6 +275,12 @@ const FaultCalculator = () => {
       return;
     }
 
+    let totalCompensation = compensableDays * dailyRate;
+    if (visitMissed) {
+      totalCompensation += visitMissedRate
+      console.log ('Missed Visit')
+    }  
+
     // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
       console.log(`RES04`);
@@ -282,6 +299,13 @@ const FaultCalculator = () => {
               : ""
           }` +
           `${
+            visitMissed
+              ? `Original Appointment Date: ${formatDate(
+                  missedVistDate
+                )}\nMissed Vist Reason: ${visitReason}\n`
+              : ""
+          }` +
+          `${
             multiFault
               ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
               : `Fault Cleared: ${formatDate(faultCleared)}\n`
@@ -293,8 +317,14 @@ const FaultCalculator = () => {
                 )}\nSecond Fault Cleared: ${formatDate(secondFaultCleared)}\n`
               : ""
           }` +
-          `\nNo automatic compensation due after accounting for the first 2 working days.\n` +
-          `The cleared date is not eligible for automatic compensation.` +
+          `\nNo automatic compensation due for fault after accounting for the first 2 working days.\n` +
+          `The cleared date is not eligible for automatic compensation.\n\n` +
+          `${
+            visitMissedValid
+              ? `Compensation due for missed visit: £${visitMissedRate}\n\n` + 
+              `Credit to be applied: ${(totalCompensation).toFixed(2)}`
+              : ""
+          }` +
           `${
             multiFaultNotValid
               ? `\n\nSecond Fault Raised: ${formatDate(
@@ -302,6 +332,11 @@ const FaultCalculator = () => {
                 )}\nSecond Fault Cleared: ${formatDate(
                   secondFaultCleared
                 )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
+              : ""
+          }` +
+          `${
+            visitMissedNotValid
+              ? `No Compensation due for missed visit: £${visitReason}\n`
               : ""
           }`
       );
@@ -322,10 +357,7 @@ const FaultCalculator = () => {
       // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
       return;
     }
-    // Calculate compensation lololo
-
-    const totalCompensation = compensableDays * dailyRate;
-
+    
     // If the fault is not cleared within 60 days, cap the compensation at 60 days
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
@@ -345,6 +377,13 @@ const FaultCalculator = () => {
               : ""
           }` +
           `${
+            visitMissed
+              ? `Original Appointment Date: ${formatDate(
+                  missedVistDate
+                )}\nMissed Vist Reason: ${visitReason}\n`
+              : ""
+          }` +
+          `${
             multiFault
               ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
               : `Fault Cleared: ${formatDate(faultCleared)}\n`
@@ -361,15 +400,22 @@ const FaultCalculator = () => {
             compensationStartDateView
           )}\n` +
           `The cleared date is not eligible for automatic compensation.\n\n` +
-          `Automatic Compensation is capped at 60 days, as a result:\n` +
+          `${
+            visitMissedValid
+              ? `Compensation due for missed visit: £${visitMissedRate}\n` +
+              `Automatic Compensation for the fault is capped at 60 days, as a result:\n` 
+              : `Automatic Compensation is capped at 60 days, as a result:\n`
+          }` +
           `${compensableDaysCap} days at ${dailyRate.toFixed(
             2
           )} per day equals ${(compensableDaysCap * dailyRate).toFixed(
             2
           )}.\n\n` +
-          `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(
-            2
-          )}` +
+          `${
+            visitMissedValid
+              ? `Credit to be applied: ${(compensableDaysCap * dailyRate + visitMissedRate).toFixed(2)}` 
+              : `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}\n`
+          }` +
           `${
             multiFaultNotValid
               ? `\n\nSecond Fault Raised: ${formatDate(
@@ -401,6 +447,13 @@ const FaultCalculator = () => {
             : ""
         }` +
         `${
+          visitMissed
+            ? `Original Appointment Date: ${formatDate(
+                missedVistDate
+              )}\nMissed Vist Reason: ${visitReason}\n`
+            : ""
+        }` +
+        `${
           multiFault
             ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
             : `Fault Cleared: ${formatDate(faultCleared)}\n`
@@ -415,11 +468,20 @@ const FaultCalculator = () => {
         `Fault Ongoing for: ${daysBetween} days\n\n` +
         `Compensation Starts from ${formatDate(compensationStartDateView)}\n` +
         `The cleared date is not eligible for automatic compensation.\n\n` +
-        `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n` +
+        `${
+          visitMissedValid
+            ? `Compensation due for missed visit: £${visitMissedRate}\n` +
+            `Compensation for the fault is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
+            : `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
+        }` +
         `${compensableDays} days at ${dailyRate.toFixed(
           2
         )} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
-        `Credit to be applied: ${totalCompensation.toFixed(2)}` +
+        `${
+          visitMissedValid
+            ? `Credit to be applied: ${(totalCompensation + visitMissedRate).toFixed(2)}` 
+            : `Credit to be applied: ${totalCompensation.toFixed(2)}\n`
+        }` +
         `${
           multiFaultNotValid
             ? `\n\nSecond Fault Raised: ${formatDate(
@@ -488,8 +550,13 @@ const FaultCalculator = () => {
     setQubeAppointmentDate("");
     setQubeToSupplierDate("");
     setMultiFault("");
+    setVisitMissed("");
+    setVisitReason("");
+    setVisitDate("");
     multiFaultNotValid = false;
     multiFaultValid = false;
+    visitMissedNotValid = false;
+    visitMissedValid = false;
   };
 
   // Handle copy button
@@ -625,7 +692,7 @@ const FaultCalculator = () => {
             </div>
             {qubeFault && (
               <div className="form-row">
-                <div className="form-group" style={{ width: "48%" }}>
+                <div className="form-group">
                   <label>In-Home Appointment Date:*</label>
                   <input
                     type="date"
@@ -633,7 +700,7 @@ const FaultCalculator = () => {
                     onChange={(e) => setQubeAppointmentDate(e.target.value)} // Call setQubeAppointmentDate function
                   />
                 </div>
-                <div className="form-group" style={{ width: "48%" }}>
+                <div className="form-group">
                   <label>Date raised to supplier:*</label>
                   <input
                     type="date"
@@ -678,7 +745,7 @@ const FaultCalculator = () => {
             {visitMissed && (
               <>
                 <div className="form-row">
-                  <div className="form-group" style={{ width: "48%" }}>
+                  <div className="form-group">
                     <label>Original Date:</label>
                     <input
                       type="date"

@@ -81,7 +81,13 @@ const AboutPage = () => {
         "Calculator now used the pre and post CPI increase rate depending on when the fault was raised",
         "If fault is raised Prior to April 1st 2025 then Daily rate is £9.76 and missed engineer rate is £30.49",
         "If fault is raised On or After to April 1st 2025 then Daily rate is £10.01 and missed engineer rate is £31.26",
-        "These are estimate rates and may change.",
+        "These are estimate rates and may change."
+      ]
+    },
+    {
+      version: "0.2.1",
+      changes: [
+        "Missed Vist Compensation is now applied on fault calculator"
       ]
     }
   ];
