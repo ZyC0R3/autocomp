@@ -322,7 +322,7 @@ const FaultCalculator = () => {
           `${
             visitMissedValid
               ? `Compensation due for missed visit: £${visitMissedRate}\n\n` + 
-              `Credit to be applied: ${(totalCompensation).toFixed(2)}`
+              `Credit to be applied: ${visitMissedRate}`
               : ""
           }` +
           `${
@@ -336,7 +336,7 @@ const FaultCalculator = () => {
           }` +
           `${
             visitMissedNotValid
-              ? `No Compensation due for missed visit: £${visitReason}\n`
+              ? `\n\nNo Compensation due for missed visit: Reason - ${visitReason}\n`
               : ""
           }`
       );
@@ -424,6 +424,11 @@ const FaultCalculator = () => {
                   secondFaultCleared
                 )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
               : ""
+          }` +
+          `${
+            visitMissedNotValid
+              ? `\n\nNo Compensation due for missed visit: Reason - ${visitReason}\n`
+              : ""
           }`
       );
 
@@ -489,6 +494,11 @@ const FaultCalculator = () => {
               )}\nSecond Fault Cleared: ${formatDate(
                 secondFaultCleared
               )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
+            : ""
+        }`+
+        `${
+          visitMissedNotValid
+            ? `\n\nNo Compensation due for missed visit: Reason - ${visitReason}\n`
             : ""
         }`
     );
