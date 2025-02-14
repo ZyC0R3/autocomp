@@ -60,14 +60,14 @@ const FaultCalculator = () => {
 
   useEffect(() => {
     const dateToUse = qubeFault ? qubeToSupplierDate : startDate;
-    
+
     if (dateToUse) {
       const isBeforeCutoff = dateToUse < cutoffDate;
       setDailyRate(isBeforeCutoff ? 9.76 : 10.01);
       setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.26);
     }
   }, [startDate, qubeFault, qubeToSupplierDate]);
-  
+
   // Define fault subtypes for each service
   const faultSubtypes = {
     Broadband: [
@@ -120,7 +120,7 @@ const FaultCalculator = () => {
         // console.log(`FAULT BREAKPOINT 1-2: missing data`);
         return;
       }
-    } 
+    }
 
     if (qubeToSupplierDate) {
       faultStart = new Date(qubeToSupplierDate);
@@ -184,15 +184,18 @@ const FaultCalculator = () => {
 
     if (visitMissed) {
       if (visitReason === "OR Missed") {
-        visitMissedValid = true
-      }
-      else{
-        visitMissedNotValid = true
+        visitMissedValid = true;
+      } else {
+        visitMissedNotValid = true;
       }
     }
 
     // If fault type is not "No Connection"
-    if (faultSubtype !== "No Connection" && faultSubtype !== "No Sync" && faultSubtype !== "No Dial Tone") {
+    if (
+      faultSubtype !== "No Connection" &&
+      faultSubtype !== "No Sync" &&
+      faultSubtype !== "No Dial Tone"
+    ) {
       console.log(`RES01`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -233,7 +236,11 @@ const FaultCalculator = () => {
       adjustedClearedDate
     );
 
-    if (faultStart.getTime() === faultCleared.getTime() && qubeFault && compensableDays <= 2) {
+    if (
+      faultStart.getTime() === faultCleared.getTime() &&
+      qubeFault &&
+      compensableDays <= 2
+    ) {
       console.log(`RES02`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -254,7 +261,11 @@ const FaultCalculator = () => {
       return;
     }
 
-    if (faultStart.getTime() === faultCleared.getTime() && !qubeFault && !compensableDays <= 2) {
+    if (
+      faultStart.getTime() === faultCleared.getTime() &&
+      !qubeFault &&
+      !compensableDays <= 2
+    ) {
       console.log(`RES03`);
       setCalculationResult(
         `Fault - ${faultSubtype}\n\n` +
@@ -276,10 +287,6 @@ const FaultCalculator = () => {
     }
 
     let totalCompensation = compensableDays * dailyRate;
-    if (visitMissed) {
-      totalCompensation += visitMissedRate
-      console.log ('Missed Visit')
-    }  
 
     // If the fault is not compensable
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
@@ -321,8 +328,8 @@ const FaultCalculator = () => {
           `The cleared date is not eligible for automatic compensation.\n\n` +
           `${
             visitMissedValid
-              ? `Compensation due for missed visit: £${visitMissedRate}\n\n` + 
-              `Credit to be applied: ${visitMissedRate}`
+              ? `Compensation due for missed visit: £${visitMissedRate}\n\n` +
+                `Credit to be applied: ${visitMissedRate}`
               : ""
           }` +
           `${
@@ -357,7 +364,7 @@ const FaultCalculator = () => {
       // console.log(`FAULT BREAKPOINT 6: resolved in first 2 working days`);
       return;
     }
-    
+
     // If the fault is not cleared within 60 days, cap the compensation at 60 days
     if (compensableDays >= 60) {
       const compensableDaysCap = 60;
@@ -403,7 +410,7 @@ const FaultCalculator = () => {
           `${
             visitMissedValid
               ? `Compensation due for missed visit: £${visitMissedRate}\n` +
-              `Automatic Compensation for the fault is capped at 60 days, as a result:\n` 
+                `Automatic Compensation for the fault is capped at 60 days, as a result:\n`
               : `Automatic Compensation is capped at 60 days, as a result:\n`
           }` +
           `${compensableDaysCap} days at ${dailyRate.toFixed(
@@ -413,8 +420,13 @@ const FaultCalculator = () => {
           )}.\n\n` +
           `${
             visitMissedValid
-              ? `Credit to be applied: ${(compensableDaysCap * dailyRate + visitMissedRate).toFixed(2)}` 
-              : `Credit to be applied: ${(compensableDaysCap * dailyRate).toFixed(2)}\n`
+              ? `Credit to be applied: ${(
+                  compensableDaysCap * dailyRate +
+                  visitMissedRate
+                ).toFixed(2)}`
+              : `Credit to be applied: ${(
+                  compensableDaysCap * dailyRate
+                ).toFixed(2)}\n`
           }` +
           `${
             multiFaultNotValid
@@ -476,7 +488,7 @@ const FaultCalculator = () => {
         `${
           visitMissedValid
             ? `Compensation due for missed visit: £${visitMissedRate}\n` +
-            `Compensation for the fault is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
+              `Compensation for the fault is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
             : `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
         }` +
         `${compensableDays} days at ${dailyRate.toFixed(
@@ -484,7 +496,9 @@ const FaultCalculator = () => {
         )} per day equals ${totalCompensation.toFixed(2)}.\n\n` +
         `${
           visitMissedValid
-            ? `Credit to be applied: ${(totalCompensation + visitMissedRate).toFixed(2)}` 
+            ? `Credit to be applied: ${(
+                totalCompensation + visitMissedRate
+              ).toFixed(2)}`
             : `Credit to be applied: ${totalCompensation.toFixed(2)}\n`
         }` +
         `${
@@ -495,7 +509,7 @@ const FaultCalculator = () => {
                 secondFaultCleared
               )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
             : ""
-        }`+
+        }` +
         `${
           visitMissedNotValid
             ? `\n\nNo Compensation due for missed visit: Reason - ${visitReason}\n`
