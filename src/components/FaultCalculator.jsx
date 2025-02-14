@@ -89,6 +89,12 @@ const FaultCalculator = () => {
     setQubeToSupplierDate("");
   }
 
+  if ((!visitMissed && visitReason) || (!visitMissed && visitDate)) {
+    // console.log(`Clear Qube Dates`);
+    setVisitReason("");
+    setVisitDate("");
+  }
+
   if ((!multiFault && startDateSecond) || (!multiFault && clearedDateSecond)) {
     // console.log(`Clear Multi Dates`);
     setStartDateSecond("");
@@ -295,7 +301,7 @@ const FaultCalculator = () => {
         `Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
-              ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
+              ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
               : `Fault Raised: ${formatDate(initialFaultStart)}\n`
           }` +
           `${
@@ -309,12 +315,12 @@ const FaultCalculator = () => {
             visitMissed
               ? `Original Appointment Date: ${formatDate(
                   missedVistDate
-                )}\nMissed Vist Reason: ${visitReason}\n`
+                )}\nMissed Visit Reason: ${visitReason}\n`
               : ""
           }` +
           `${
             multiFault
-              ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
+              ? `Initial Fault Cleared: ${formatDate(faultCleared)}\n`
               : `Fault Cleared: ${formatDate(faultCleared)}\n`
           }` +
           `${
@@ -328,7 +334,7 @@ const FaultCalculator = () => {
           `The cleared date is not eligible for automatic compensation.\n\n` +
           `${
             visitMissedValid
-              ? `Compensation due for missed visit: £${visitMissedRate}\n\n` +
+              ? `Compensation due for missed visit: ${visitMissedRate}\n\n` +
                 `Credit to be applied: ${visitMissedRate}`
               : ""
           }` +
@@ -373,7 +379,7 @@ const FaultCalculator = () => {
         `Fault - ${faultSubtype}\n\n` +
           `${
             multiFault
-              ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
+              ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
               : `Fault Raised: ${formatDate(initialFaultStart)}\n`
           }` +
           `${
@@ -387,12 +393,12 @@ const FaultCalculator = () => {
             visitMissed
               ? `Original Appointment Date: ${formatDate(
                   missedVistDate
-                )}\nMissed Vist Reason: ${visitReason}\n`
+                )}\nMissed Visit Reason: ${visitReason}\n`
               : ""
           }` +
           `${
             multiFault
-              ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
+              ? `Initial Fault Cleared: ${formatDate(faultCleared)}\n`
               : `Fault Cleared: ${formatDate(faultCleared)}\n`
           }` +
           `${
@@ -409,7 +415,7 @@ const FaultCalculator = () => {
           `The cleared date is not eligible for automatic compensation.\n\n` +
           `${
             visitMissedValid
-              ? `Compensation due for missed visit: £${visitMissedRate}\n` +
+              ? `Compensation due for missed visit: ${visitMissedRate}\n` +
                 `Automatic Compensation for the fault is capped at 60 days, as a result:\n`
               : `Automatic Compensation is capped at 60 days, as a result:\n`
           }` +
@@ -453,7 +459,7 @@ const FaultCalculator = () => {
       `Fault - ${faultSubtype}\n\n` +
         `${
           multiFault
-            ? `Inital Fault Raised: ${formatDate(initialFaultStart)}\n`
+            ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
             : `Fault Raised: ${formatDate(initialFaultStart)}\n`
         }` +
         `${
@@ -467,12 +473,12 @@ const FaultCalculator = () => {
           visitMissed
             ? `Original Appointment Date: ${formatDate(
                 missedVistDate
-              )}\nMissed Vist Reason: ${visitReason}\n`
+              )}\nMissed Visit Reason: ${visitReason}\n`
             : ""
         }` +
         `${
           multiFault
-            ? `Inital Fault Cleared: ${formatDate(faultCleared)}\n`
+            ? `Initial Fault Cleared: ${formatDate(faultCleared)}\n`
             : `Fault Cleared: ${formatDate(faultCleared)}\n`
         }` +
         `${
@@ -487,7 +493,7 @@ const FaultCalculator = () => {
         `The cleared date is not eligible for automatic compensation.\n\n` +
         `${
           visitMissedValid
-            ? `Compensation due for missed visit: £${visitMissedRate}\n` +
+            ? `Compensation due for missed visit: ${visitMissedRate}\n` +
               `Compensation for the fault is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
             : `Compensation is calculated for ${compensableDays} days, excluding the first 2 working days of the fault.\n\n`
         }` +
@@ -665,8 +671,8 @@ const FaultCalculator = () => {
             <div className="form-row">
               <div className="form-group">
                 <label>Autocomp Values: </label>
-                <label>£{dailyRate} Fault Rate Per Day</label>
-                <label>£{visitMissedRate} Missed Appointment</label>
+                <label>{dailyRate} Fault Rate Per Day</label>
+                <label>{visitMissedRate} Missed Appointment</label>
               </div>
             </div>
             <div className="form-row">
@@ -871,7 +877,7 @@ const FaultCalculator = () => {
               <p>The Fault Compensation Calculator follows these rules:</p>
               <p>
                 Compensation is provided for total loss of service faults only
-                at £9.76 per day.
+                at 9.76 per day.
               </p>
               <p>
                 The first 48 working hours after the fault is raised are not
