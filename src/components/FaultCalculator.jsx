@@ -196,22 +196,6 @@ const FaultCalculator = () => {
       }
     }
 
-    // If fault type is not "No Connection"
-    if (
-      faultSubtype !== "No Connection" &&
-      faultSubtype !== "No Sync" &&
-      faultSubtype !== "No Dial Tone"
-    ) {
-      console.log(`RES01`);
-      setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
-          `No automatic compensation due for the selected fault subtype.\n` +
-          `Automatic compensation is only applicable for faults with Total Loss of Service.`
-      );
-      // console.log(`FAULT BREAKPOINT 4: not a total loss of service fault`);
-      return;
-    }
-
     const daysBetweenFaults = calculateDays(faultCleared, secondFaultStart);
     if (daysBetweenFaults <= 2) {
       adjustedClearedDate = new Date(secondFaultCleared);
@@ -227,6 +211,75 @@ const FaultCalculator = () => {
         multiFaultNotValid = true;
       }
       //console.log(`${multiFault}`);
+    }
+
+    // If fault type is not "No Connection"
+    if (
+      faultSubtype !== "No Connection" &&
+      faultSubtype !== "No Sync" &&
+      faultSubtype !== "No Dial Tone"
+    ) {
+      console.log(`RES01`);
+      console.log(multiFaultValid);
+      console.log(multiFaultNotValid);
+      setCalculationResult(
+        `Fault - ${faultSubtype}\n\n` +
+          `${
+            multiFault
+              ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
+              : `Fault Raised: ${formatDate(initialFaultStart)}\n`
+          }` +
+          `${
+            qubeFault
+              ? `In-Home Appointment Date: ${formatDate(
+                  qubeAppDate
+                )}\nIn-Home Escalated to supplier: ${formatDate(qubeEscDate)}\n`
+              : ""
+          }` +
+          `${
+            visitMissed
+              ? `Original Appointment Date: ${formatDate(
+                  missedVistDate
+                )}\nMissed Visit Reason: ${visitReason}\n`
+              : ""
+          }` +
+          `${
+            multiFault
+              ? `Initial Fault Cleared: ${formatDate(faultCleared)}\n`
+              : `Fault Cleared: ${formatDate(faultCleared)}\n`
+          }` +
+          `${
+            multiFaultValid
+              ? `Second Fault Raised: ${formatDate(
+                  secondFaultStart
+                )}\nSecond Fault Cleared: ${formatDate(secondFaultCleared)}\n`
+              : ""
+          }` +
+          `\nNo automatic compensation due for the selected fault subtype.\n` +
+          `Automatic compensation is only applicable for faults with Total Loss of Service.` +
+          `${
+            visitMissedValid
+              ? `\n\nCompensation due for missed visit: ${visitMissedRate}\n\n` +
+                `Credit to be applied: ${visitMissedRate}`
+              : ""
+          }` +
+          `${
+            multiFaultNotValid
+              ? `\n\nSecond Fault Raised: ${formatDate(
+                  secondFaultStart
+                )}\nSecond Fault Cleared: ${formatDate(
+                  secondFaultCleared
+                )}\n\nAs the second fault was not raised within 48 hours of the first fault, this is not taken into account for Automatic Compensation Calculations. This would be treated as a separate fault.`
+              : ""
+          }` +
+          `${
+            visitMissedNotValid
+              ? `\n\nNo Compensation due for missed visit: Reason - ${visitReason}\n`
+              : ""
+          }`
+      );
+      // console.log(`FAULT BREAKPOINT 4: not a total loss of service fault`);
+      return;
     }
 
     // Adjust for the first 2 working days
