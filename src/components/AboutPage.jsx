@@ -89,6 +89,13 @@ const AboutPage = () => {
       changes: [
         "Missed Vist Compensation is now applied on fault calculator"
       ]
+    },
+    {
+      version: "0.2.2",
+      changes: [
+        "Missed Vist Compensation is now applied on fault calculator for invlaid fault types",
+        "Second fault details, if selected, are shown for invalid fault types"
+      ]
     }
   ];
 
