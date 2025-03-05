@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "../styles/styles.css";
 import MenuBar from "./MenuBar";
 import Footer from "./Footer";
@@ -13,6 +13,19 @@ const OrderPage = () => {
   const [visitReason, setVisitReason] = useState("");
   const [serviceLiveDate, setServiceLiveDate] = useState("");
   const [calculationResult, setCalculationResult] = useState("");
+  const [visitMissedRate, setVisitMissedRate] = useState(30.49);
+  const [dailyRate, setDailyRate] = useState(6.1);
+  const cutoffDate = "2025-04-01";
+
+  useEffect(() => {
+    const dateToUse = orderDate;
+
+    if (dateToUse) {
+      const isBeforeCutoff = dateToUse < cutoffDate;
+      setDailyRate(isBeforeCutoff ? 6.1 : 6.25);
+      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.26);
+    }
+  }, [orderDate]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,8 +44,6 @@ const OrderPage = () => {
 
     let totalDaysDelayed = 0;
     let missedVisitCompensation = 0;
-    const dailyRate = 6.1;
-    const missedVisitRate = 30.49;
 
     if (serviceLive > confirmedCommitment) {
       totalDaysDelayed = Math.min(
@@ -235,8 +246,25 @@ const OrderPage = () => {
       <main className="content">
         <h1>Delayed Order Compensation Calculator</h1>
         <h3>Calculate compensation for Order delays</h3>
+        <div className="calculator-container" style={{ paddingTop: "20px" }}>
+          <div className="form-group checkbox-group settings-group">
+            <input
+              type="checkbox"
+              checked={visitMissed}
+              onChange={() => setVisitMissed(!visitMissed)} // Toggle visitMissed state
+            />
+            <label>Scheduled Visit Missed or Order Delayed?</label>
+          </div>
+        </div>
         <div className="calculator-container">
           <form onSubmit={handleSubmit}>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Autocomp Values: </label>
+                <label>{dailyRate} Fault Rate Per Day</label>
+                <label>{visitMissedRate} Missed Appointment</label>
+              </div>
+            </div>
             <div className="form-group">
               <label>Order Type:*</label>
               <select
@@ -267,16 +295,6 @@ const OrderPage = () => {
                 onChange={(e) => setCcdDate(e.target.value)} // Update ccdDate state
               />
             </div>
-
-            <div className="form-group checkbox-group">
-              <input
-                type="checkbox"
-                checked={visitMissed}
-                onChange={() => setVisitMissed(!visitMissed)} // Toggle visitMissed state
-              />
-              <label>Scheduled Visit Missed or Order Delayed?</label>
-            </div>
-
             {visitMissed && (
               <>
                 <div className="form-row">
