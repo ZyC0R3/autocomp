@@ -718,7 +718,6 @@ const FaultCalculator = () => {
             <label> Check box if there was a missed engineer visit.</label>
           </div>
         </div>
-
         <div className="calculator-container" style={{ paddingTop: "20px" }}>
           <form onSubmit={handleSubmit}>
             <div className="form-row">
@@ -843,6 +842,12 @@ const FaultCalculator = () => {
                       onChange={(e) => setVisitReason(e.target.value)} // Update visitReason state
                     >
                       <option value="">-- Select Reason --</option>
+                      <option value="No Appointment Booked">
+                      No Appointment Booked
+                      </option>
+                      <option value="Appointment was not Missed">
+                        Appointment was not Missed
+                      </option>
                       <option value="Appointment not confirmed">
                         Appointment not confirmed
                       </option>
