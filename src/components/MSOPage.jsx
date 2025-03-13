@@ -219,10 +219,11 @@ const MSOPage = () => {
                 type="text"
                 value={msoReference}
                 onChange={(e) => setMsoReference(e.target.value)} // Call setMsoReference function
+                placeholder="Enter MSO reference"
               />
             </div>
             <div className="form-row">
-              <div className="form-group" style={{ width: "48%" }}>
+              <div className="form-group">
                 <label>MSO Start Date:*</label>
                 <input
                   type="date"
@@ -230,7 +231,7 @@ const MSOPage = () => {
                   onChange={(e) => setMsoStartDate(e.target.value)} // Call setMsoStartDate function
                 />
               </div>
-              <div className="form-group" style={{ width: "48%" }}>
+              <div className="form-group">
                 <label>MSO End Date:*</label>
                 <input
                   type="date"
@@ -251,7 +252,7 @@ const MSOPage = () => {
             </div>
             {!faultReportedSameDay && (
               <div className="form-row">
-                <div className="form-group" style={{ width: "48%" }}>
+                <div className="form-group">
                   <label>Fault Report Date:*</label>
                   <input
                     type="date"
@@ -259,7 +260,7 @@ const MSOPage = () => {
                     onChange={(e) => setFaultReportDate(e.target.value)} // Call setFaultReportDate function
                   />
                 </div>
-                <div className="form-group" style={{ width: "48%" }}>
+                <div className="form-group">
                   <label>Fault Resolved Date:*</label>
                   <input
                     type="date"
