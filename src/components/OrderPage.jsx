@@ -16,6 +16,8 @@ const OrderPage = () => {
   const [visitMissedRate, setVisitMissedRate] = useState(30.49);
   const [dailyRate, setDailyRate] = useState(6.1);
   const cutoffDate = "2025-04-01";
+  const [ticketNumber, setTicketNumber] = useState("");
+  const [ticketNumberAvailable, setTicketNumberAvailable] = useState(false);
 
   useEffect(() => {
     const dateToUse = orderDate;
@@ -51,6 +53,14 @@ const OrderPage = () => {
         Math.ceil((serviceLive - confirmedCommitment) / (1000 * 60 * 60 * 24))
       );
     }
+
+    if (ticketNumber != "") {
+      setTicketNumberAvailable(true);
+    } else {
+      setTicketNumberAvailable(false);
+    }
+    //console.log(`${ticketNumber} - ${ticketNumberAvailable}`);
+
     // console.log(`ORDER BREAKPOINT 1 ${missedVisitDate}, ${confirmedCommitment}`);
     if (visitMissed) {
       if (missedVisitDate < confirmedCommitment) {
@@ -82,7 +92,11 @@ const OrderPage = () => {
         missedVisitCompensation = 0;
         if (serviceLive <= confirmedCommitment) {
           setCalculationResult(
-            `Order Compensation Calculation for ${orderType} Order\n\n` +
+            `${
+              ticketNumberAvailable
+                ? `Order Compensation Calculation for ${orderType} Order - ${ticketNumber}\n\n`
+                : `Order Compensation Calculation for ${orderType} Order\n\n`
+            }` +
               `Order Placed: ${orderDate}\n` +
               `Confirmed Commitment Date: ${ccdDate}\n` +
               `Service Live Date: ${serviceLiveDate}\n\n` +
@@ -92,7 +106,11 @@ const OrderPage = () => {
           return;
         } else {
           setCalculationResult(
-            `Order Compensation Calculation for ${orderType} Order\n\n` +
+            `${
+              ticketNumberAvailable
+                ? `Order Compensation Calculation for ${orderType} Order - ${ticketNumber}\n\n`
+                : `Order Compensation Calculation for ${orderType} Order\n\n`
+            }` +
               `Order Placed: ${orderDate}\n` +
               `Confirmed Commitment Date: ${ccdDate}\n` +
               `Service Live Date: ${serviceLiveDate}\n\n` +
@@ -114,7 +132,11 @@ const OrderPage = () => {
 
     if (totalDaysDelayed === 0 && missedVisitCompensation === 0) {
       setCalculationResult(
-        `Order Compensation Calculation for ${orderType} Order\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Order Compensation Calculation for ${orderType} Order - ${ticketNumber}\n\n`
+            : `Order Compensation Calculation for ${orderType} Order\n\n`
+        }` +
           `Order Placed: ${orderDate}\n` +
           `Confirmed Commitment Date: ${ccdDate}\n` +
           `Service Live Date: ${serviceLiveDate}\n\n` +
@@ -139,7 +161,11 @@ const OrderPage = () => {
     // If there are no days delayed but there is missed visit compensation
     if (totalDaysDelayed === 0 && missedVisitCompensation != 0) {
       setCalculationResult(
-        `Order Compensation Calculation for ${orderType} Order\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Order Compensation Calculation for ${orderType} Order - ${ticketNumber}\n\n`
+            : `Order Compensation Calculation for ${orderType} Order\n\n`
+        }` +
           `Order Placed: ${orderDate}\n` +
           `Confirmed Commitment Date: ${ccdDate}\n` +
           `Service Live Date: ${serviceLiveDate}\n\n` +
@@ -161,7 +187,11 @@ const OrderPage = () => {
 
     // Set the calculation result
     setCalculationResult(
-      `Order Compensation Calculation for ${orderType} Order\n\n` +
+      `${
+        ticketNumberAvailable
+          ? `Order Compensation Calculation for ${orderType} Order - ${ticketNumber}\n\n`
+          : `Order Compensation Calculation for ${orderType} Order\n\n`
+      }` +
         `Order Placed: ${orderDate}\n` +
         `Confirmed Commitment Date: ${ccdDate}\n` +
         `Service Live Date: ${serviceLiveDate}\n\n` +
@@ -194,6 +224,7 @@ const OrderPage = () => {
     setVisitReason("");
     setServiceLiveDate("");
     setCalculationResult("");
+    setTicketNumber(null);
   };
 
   // Define function to handle copying the result to the clipboard
@@ -261,9 +292,18 @@ const OrderPage = () => {
             <div className="form-row">
               <div className="form-group">
                 <label>Autocomp Values: </label>
-                <label>{dailyRate} Fault Rate Per Day</label>
+                <label>{dailyRate} Delayed Order Rate Per Day</label>
                 <label>{visitMissedRate} Missed Appointment</label>
               </div>
+            </div>
+            <div className="form-group">
+              <label>Order Reference:</label>
+              <input
+                type="text"
+                value={ticketNumber}
+                onChange={(e) => setTicketNumber(e.target.value)}
+                placeholder="Enter order reference"
+              />
             </div>
             <div className="form-group">
               <label>Order Type:*</label>
@@ -298,7 +338,7 @@ const OrderPage = () => {
             {visitMissed && (
               <>
                 <div className="form-row">
-                  <div className="form-group" style={{ width: "48%" }}>
+                  <div className="form-group">
                     <label>Original Date:</label>
                     <input
                       type="date"
@@ -306,7 +346,7 @@ const OrderPage = () => {
                       onChange={(e) => setOldVisitDate(e.target.value)} // Update oldVisitDate state
                     />
                   </div>
-                  <div className="form-group" style={{ width: "48%" }}>
+                  <div className="form-group">
                     <label>New Date:</label>
                     <input
                       type="date"
@@ -341,7 +381,6 @@ const OrderPage = () => {
                 </div>
               </>
             )}
-
             <div className="form-group">
               <label>Service Live Date:*</label>
               <input
