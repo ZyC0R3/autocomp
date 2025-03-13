@@ -23,6 +23,8 @@ const FaultCalculator = () => {
   const [visitDate, setVisitDate] = useState("");
   const [visitMissedRate, setVisitMissedRate] = useState(30.49);
   const [dailyRate, setDailyRate] = useState(9.76);
+  const [ticketNumber, setTicketNumber] = useState("");
+  const [ticketNumberAvailable, setTicketNumberAvailable] = useState(false);
   const cutoffDate = "2025-04-01";
   const initialFaultStart = new Date(startDate);
   const faultCleared = new Date(clearedDate);
@@ -32,6 +34,7 @@ const FaultCalculator = () => {
   const secondFaultStart = new Date(startDateSecond);
   const secondFaultCleared = new Date(clearedDateSecond);
   const missedVistDate = new Date(visitDate);
+
   let faultStart;
   let adjustedClearedDate;
   let daysBetween;
@@ -128,6 +131,13 @@ const FaultCalculator = () => {
       }
     }
 
+    if (ticketNumber != "") {
+      setTicketNumberAvailable(true);
+    } else {
+      setTicketNumberAvailable(false);
+    }
+    //console.log(`${ticketNumber} - ${ticketNumberAvailable}`);
+
     if (qubeToSupplierDate) {
       faultStart = new Date(qubeToSupplierDate);
     } else {
@@ -223,7 +233,11 @@ const FaultCalculator = () => {
       console.log(multiFaultValid);
       console.log(multiFaultNotValid);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `${
             multiFault
               ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -302,7 +316,11 @@ const FaultCalculator = () => {
     ) {
       console.log(`RES02`);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `Fault Raised: ${formatDate(initialFaultStart)}\n` +
           `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due as the in-home visit was resolved the same day it was passed to the supplier.` +
@@ -327,7 +345,11 @@ const FaultCalculator = () => {
     ) {
       console.log(`RES03`);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `Fault Raised: ${formatDate(initialFaultStart)}\n` +
           `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due as the fault was resolved on the same day it was raised.` +
@@ -351,7 +373,11 @@ const FaultCalculator = () => {
     if (compensableDays <= 0 || adjustedClearedDate < compensationStartDate) {
       console.log(`RES04`);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `${
             multiFault
               ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -415,7 +441,11 @@ const FaultCalculator = () => {
     if (daysBetween <= 2) {
       console.log(`RES05`);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `Fault Raised: ${formatDate(initialFaultStart)}\n` +
           `Fault Cleared: ${formatDate(faultCleared)}\n\n` +
           `No automatic compensation due as resolved in first 2 working days.`
@@ -429,7 +459,11 @@ const FaultCalculator = () => {
       const compensableDaysCap = 60;
       console.log(`RES06`);
       setCalculationResult(
-        `Fault - ${faultSubtype}\n\n` +
+        `${
+          ticketNumberAvailable
+            ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+            : `Fault - ${faultSubtype}\n\n`
+        }` +
           `${
             multiFault
               ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -485,7 +519,7 @@ const FaultCalculator = () => {
                 ).toFixed(2)}`
               : `Credit to be applied: ${(
                   compensableDaysCap * dailyRate
-                ).toFixed(2)}\n`
+                ).toFixed(2)}`
           }` +
           `${
             multiFaultNotValid
@@ -509,7 +543,11 @@ const FaultCalculator = () => {
     // Set the compensation and calculation result
     console.log(`RES07`);
     setCalculationResult(
-      `Fault - ${faultSubtype}\n\n` +
+      `${
+        ticketNumberAvailable
+          ? `Fault - ${faultSubtype} - ${ticketNumber}\n\n`
+          : `Fault - ${faultSubtype}\n\n`
+      }` +
         `${
           multiFault
             ? `Initial Fault Raised: ${formatDate(initialFaultStart)}\n`
@@ -558,7 +596,7 @@ const FaultCalculator = () => {
             ? `Credit to be applied: ${(
                 totalCompensation + visitMissedRate
               ).toFixed(2)}`
-            : `Credit to be applied: ${totalCompensation.toFixed(2)}\n`
+            : `Credit to be applied: ${totalCompensation.toFixed(2)}`
         }` +
         `${
           multiFaultNotValid
@@ -727,6 +765,15 @@ const FaultCalculator = () => {
                 <label>{visitMissedRate} Missed Appointment</label>
               </div>
             </div>
+            <div className="form-group">
+              <label>Fault Ticket Number / Reference:</label>
+              <input
+                type="text"
+                value={ticketNumber}
+                onChange={(e) => setTicketNumber(e.target.value)}
+                placeholder="Enter ticket number / reference"
+              />
+            </div>
             <div className="form-row">
               <div className="form-group">
                 <label>Fault Type:*</label>
@@ -843,7 +890,7 @@ const FaultCalculator = () => {
                     >
                       <option value="">-- Select Reason --</option>
                       <option value="No Appointment Booked">
-                      No Appointment Booked
+                        No Appointment Booked
                       </option>
                       <option value="Appointment was not Missed">
                         Appointment was not Missed
