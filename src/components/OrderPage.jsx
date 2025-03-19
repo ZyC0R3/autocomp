@@ -61,15 +61,17 @@ const OrderPage = () => {
     }
     //console.log(`${ticketNumber} - ${ticketNumberAvailable}`);
 
-    // console.log(`ORDER BREAKPOINT 1 ${missedVisitDate}, ${confirmedCommitment}`);
+    console.log(
+      `ORDER BREAKPOINT 1 ${missedVisitDate}, ${confirmedCommitment}`
+    );
     if (visitMissed) {
-      if (missedVisitDate < confirmedCommitment) {
+      if (missedVisitDate < serviceLive) {
         if (
           visitReason === "OR Missed" ||
           visitReason === "OR Changed after or on CCD"
           // console.log(`ORDER BREAKPOINT 1.1: ${missedVisitDate}, ${confirmedCommitment}`);
         ) {
-          missedVisitCompensation = missedVisitRate;
+          missedVisitCompensation = visitMissedRate;
         }
       } else if (
         missedVisitDate >= confirmedCommitment &&
@@ -81,7 +83,7 @@ const OrderPage = () => {
           visitReason === "OR Changed after or on CCD"
           // console.log(`ORDER BREAKPOINT 1.3: ${visitReason}`);
         ) {
-          missedVisitCompensation = missedVisitRate;
+          missedVisitCompensation = visitMissedRate;
         }
       }
       if (
