@@ -24,8 +24,8 @@ const OrderPage = () => {
 
     if (dateToUse) {
       const isBeforeCutoff = dateToUse < cutoffDate;
-      setDailyRate(isBeforeCutoff ? 6.1 : 6.25);
-      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.26);
+      setDailyRate(isBeforeCutoff ? 6.1 : 6.24);
+      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.19);
     }
   }, [orderDate]);
 
