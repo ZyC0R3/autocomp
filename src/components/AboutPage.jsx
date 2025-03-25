@@ -106,6 +106,12 @@ const AboutPage = () => {
         "Fixed various UI alignment issues.",
       ],
     },
+    {
+      version: "0.2.4",
+      changes: [
+        "Corrected new rates for 2025",
+      ],
+    },
   ];
 
   return (
