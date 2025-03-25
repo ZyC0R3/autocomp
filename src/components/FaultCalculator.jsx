@@ -66,8 +66,8 @@ const FaultCalculator = () => {
 
     if (dateToUse) {
       const isBeforeCutoff = dateToUse < cutoffDate;
-      setDailyRate(isBeforeCutoff ? 9.76 : 10.01);
-      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.26);
+      setDailyRate(isBeforeCutoff ? 9.76 : 9.98);
+      setVisitMissedRate(isBeforeCutoff ? 30.49 : 31.19);
     }
   }, [startDate, qubeFault, qubeToSupplierDate]);
 
